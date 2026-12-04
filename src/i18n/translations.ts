@@ -187,6 +187,8 @@ export interface TranslationContent {
       formatsNote: string;
       errorInvalidType: string;
       errorTooLarge: string;
+      errorApi: string;
+      errorApiDown: string;
       readyTitle: string;
       changeFile: string;
       startAnalysis: string;
@@ -247,6 +249,17 @@ export interface TranslationContent {
       sourceFileLabel: string;
       sampleTag: string;
       uploadedTag: string;
+      operatingTitle: string;
+      operatingHelp: string;
+      operatingRecall: string;
+      operatingPrecision: string;
+      operatingSource: string;
+      mildScoreValue: string;
+      warnLowRes: string;
+      warnNoRetina: string;
+      limitationsTitle: string;
+      limitationsBody: string;
+      camClassNote: string;
     };
   };
   pdf: {
@@ -338,12 +351,12 @@ export const translations: Record<Language, TranslationContent> = {
       ctaPrimary: 'Try it now',
       ctaSecondary: 'See how it works',
       mockupTitle: 'Screening Preview · Macular Region',
-      mockupConfidence: '91% confidence',
+      mockupConfidence: 'Illustrative preview',
       mockupOverlayOn: 'Grad-CAM overlay on',
       mockupOverlayOff: 'Original fundus',
       mockupMildFlagLabel: 'Mild vs Non-Mild Head',
-      mockupMildFlagValue: 'Mild NPDR Flagged (93%)',
-      mockupRegionNote: 'Temporal macular microaneurysms highlighted',
+      mockupMildFlagValue: 'Example layout only',
+      mockupRegionNote: 'Grad-CAM example from the model · not a diagnosis',
       trustNote: 'Screening support only · Not a medical diagnosis · Research from ITS Surabaya',
     },
     problem: {
@@ -386,7 +399,7 @@ export const translations: Record<Language, TranslationContent> = {
           number: '02',
           title: 'Smart preprocessing',
           description:
-            'Automatic border cropping, Green-channel CLAHE contrast enhancement, and LAB color normalization sharpen micro-lesions.',
+            'Black camera borders are cropped, the image is padded to a square and resized to 384 × 384 RGB, exactly as during training.',
         },
         {
           number: '03',
@@ -421,10 +434,10 @@ export const translations: Record<Language, TranslationContent> = {
           id: 'preprocess',
           step: '02',
           title: 'Preprocessing',
-          shortCaption: 'Auto-crop, Green-CLAHE, and LAB normalization.',
+          shortCaption: 'Auto-crop, square padding, 384 × 384 RGB.',
           detail:
-            'Removes black camera borders, boosts red-vessel and microaneurysm contrast in the green channel using CLAHE, and standardizes illumination in CIELAB space.',
-          subItems: ['Auto-crop', 'Green-CLAHE', 'LAB normalization'],
+            'Removes black camera borders, pads the retina to a square, and resizes it to 384 × 384 RGB with ImageNet normalization. No contrast enhancement is applied, so the model sees the same input as in training.',
+          subItems: ['Auto-crop', 'Square padding', '384 × 384 RGB'],
         },
         {
           id: 'vgg19',
@@ -468,7 +481,7 @@ export const translations: Record<Language, TranslationContent> = {
         {
           id: 'preprocessed',
           title: 'Preprocessed image',
-          subtitle: 'Auto-crop · Green-CLAHE · LAB',
+          subtitle: 'Auto-crop · pad · 384 px RGB',
           description:
             'Enhances micro-vascular contrast and normalizes uneven camera illumination so pinpoint microaneurysms stand out clearly.',
         },
@@ -493,7 +506,7 @@ export const translations: Record<Language, TranslationContent> = {
       heading: 'Measured with a focus on Mild NPDR recall',
       subheading:
         'Standard accuracy alone can hide missed early cases. MildSight tracks Mild NPDR recall alongside overall grading agreement.',
-      datasetNote: 'Evaluated on APTOS 2019 and Messidor-2.',
+      datasetNote: 'APTOS 2019 5-fold out-of-fold; cross-domain tests on Messidor-2 are reported separately.',
       benchmarkNotice:
         'Placeholder benchmark figures shown for interface preview; replace with final published thesis metrics.',
       chartTitle: 'Multitask MS-CLA + GCN vs. VGG19 Baseline',
@@ -533,7 +546,7 @@ export const translations: Record<Language, TranslationContent> = {
         'Early Detection of Mild Diabetic Retinopathy via Multi-Scale Cross-Lesion Attention and Graph Convolutional Multitask Learning',
       projectSummary:
         'Developed as a dedicated biomedical AI research initiative at ITS Surabaya to address class imbalance and subtle lesion visibility in early-stage diabetic retinopathy screening.',
-      publicationMeta: 'Surabaya, Indonesia · Benchmarks: APTOS 2019 & Messidor-2',
+      publicationMeta: 'Surabaya, Indonesia · Data: APTOS 2019 (training), DDR, IDRiD, Messidor-2 (cross-domain)',
       teamHeading: 'Research Team',
       members: [
         {
@@ -571,7 +584,7 @@ export const translations: Record<Language, TranslationContent> = {
         {
           question: 'Why does MildSight focus specifically on Mild NPDR?',
           answer:
-            'Mild NPDR is the earliest visible stage of diabetic retinopathy and the optimal window for preventive intervention. Because it often appears as only a few tiny microaneurysms, conventional classifiers frequently misclassify Mild NPDR as No DR. MildSight adds Green-CLAHE preprocessing, MS-CLA attention, and an auxiliary Mild vs Non-Mild head to improve early sensitivity.',
+            'Mild NPDR is the earliest visible stage of diabetic retinopathy and the optimal window for preventive intervention. Because it often appears as only a few tiny microaneurysms, conventional classifiers frequently misclassify Mild NPDR as No DR. MildSight adds MS-CLA attention, a graph convolutional network, and an auxiliary Mild vs Non-Mild head to improve early sensitivity.',
         },
         {
           question: 'What kind of images work best with the tool?',
@@ -623,11 +636,13 @@ export const translations: Record<Language, TranslationContent> = {
         formatsNote: 'Accepted formats: JPG, PNG · Maximum size 10 MB',
         errorInvalidType: 'Unsupported file format. Please upload a JPG or PNG retinal fundus image.',
         errorTooLarge: 'File is larger than 10 MB. Please choose a smaller JPG or PNG image.',
+        errorApi: 'The analysis server returned an error. Please try again or use a different image.',
+        errorApiDown: 'The analysis server is not reachable. Start the backend (see backend/README.md) and try again.',
         readyTitle: 'Image ready for screening',
         changeFile: 'Change image',
         startAnalysis: 'Start screening analysis',
         samplesTitle: 'Or use a sample fundus image',
-        samplesSubtitle: 'Select one of three clinical reference cases to explore the full output',
+        samplesSubtitle: 'Select one of three illustrative images (not verified patient data) to run the model live',
         useSampleAction: 'Analyze sample',
         privacyTitle: 'Session-only local processing',
         privacyBody:
@@ -643,7 +658,7 @@ export const translations: Record<Language, TranslationContent> = {
           grading: 'Grading',
         },
         stepSubtitles: {
-          preprocessing: 'Auto-crop, Green-CLAHE & LAB normalization',
+          preprocessing: 'Auto-crop, square padding & 384 px RGB',
           features: 'VGG19 multi-resolution feature maps',
           graph: 'MS-CLA attention & GCN lesion topology',
           grading: '5-level ICDR grade + Mild binary head',
@@ -661,29 +676,29 @@ export const translations: Record<Language, TranslationContent> = {
           original:
             'Unmodified color retinal fundus photograph inside the standardized circular viewing frame.',
           preprocessed:
-            'Auto-cropped, Green-channel CLAHE contrast enhanced, and LAB luminance normalized to accentuate fine microaneurysms and retinal vasculature.',
+            'The exact model input: black borders cropped, padded to a square, resized to 384 × 384 RGB. No contrast enhancement is applied.',
           gradcam:
-            'Gradient-weighted Class Activation Map indicating retinal areas that contributed most strongly to the predicted DR severity grade.',
+            'Grad-CAM on the last VGG19 block (12 × 12 grid) for the predicted class. It shows where the model’s score is most sensitive, not verified lesion locations.',
           mscla:
-            'Multi-Scale Cross-Lesion Attention map highlighting localized pinpoint microaneurysms and cross-region lesion saliency.',
+            'Magnitude of the MS-CLA output features (24 × 24 grid). It reflects where the attention module responds strongly; it is not a lesion segmentation.',
           graph:
-            'Graph Convolutional Network (GCN) spatial topology connecting detected retinal lesion candidates and anatomical reference regions.',
+            'The real 576-node graph, showing the 14 nodes with the largest GCN feature magnitude. Edges are kNN-8 cosine similarity in feature space, so they can connect distant regions.',
         },
         opacityLabel: 'Overlay opacity',
-        graphLegendNodes: 'Salient lesion / vascular nodes',
-        graphLegendEdges: 'Weighted spatial GCN edges',
-        graphHoverHint: 'Hover or tap nodes to inspect regional attention weight',
+        graphLegendNodes: 'Top graph nodes (feature magnitude)',
+        graphLegendEdges: 'kNN-8 feature-similarity edges',
+        graphHoverHint: 'Hover or tap a node to see its relative feature magnitude',
         predictedGradeLabel: 'Predicted DR Grade',
-        confidenceLabel: 'Model confidence',
+        confidenceLabel: 'Softmax probability (not calibrated)',
         classBreakdownTitle: 'Confidence across 5 DR grades',
         binaryCardTitle: 'Mild vs Non-Mild Indicator',
         binaryMildDetected: 'Mild NPDR Flagged',
         binaryNonMild: 'Non-Mild Pattern',
         binaryMildExplain:
-          'The dedicated Mild NPDR binary head detected subtle localized microvascular patterns consistent with early-stage retinopathy.',
+          'The Mild score is at or above the selected operating point. This is a screening flag, not a diagnosis, and false alarms are expected.',
         binaryNonMildExplain:
-          'The Mild NPDR binary head indicates this image aligns more strongly with either No DR or a more advanced retinopathy stage.',
-        binaryScoreLabel: 'Mild branch probability',
+          'The Mild score is below the selected operating point. A lower score does not rule out Mild NPDR; some Mild cases are missed at every operating point.',
+        binaryScoreLabel: 'Mild score (mean of 5-class Mild probability and binary head)',
         recommendationTitle: 'Clinical Screening Guidance',
         downloadPdf: 'Download report (PDF)',
         downloadingPdf: 'Generating PDF...',
@@ -691,6 +706,17 @@ export const translations: Record<Language, TranslationContent> = {
         sourceFileLabel: 'Input source',
         sampleTag: 'Sample case',
         uploadedTag: 'Uploaded image',
+        operatingTitle: 'Operating point',
+        operatingHelp: 'Choose how sensitive the Mild flag should be. Higher sensitivity catches more Mild cases but raises false alarms.',
+        operatingRecall: 'Mild recall',
+        operatingPrecision: 'Mild precision',
+        operatingSource: 'Estimated from APTOS 2019 5-fold out-of-fold predictions (nested threshold). The web model is a re-trained fold 0, so values can shift.',
+        mildScoreValue: 'Mild score',
+        warnLowRes: 'The image is small (shorter side under 256 px). Predictions on low-resolution images are less reliable.',
+        warnNoRetina: 'No clear retinal area was detected. This may not be a color fundus photograph, and the output should be ignored.',
+        limitationsTitle: 'Limitations of this model',
+        limitationsBody: 'Trained on APTOS 2019 only. On other cameras and datasets (DDR, IDRiD, Messidor-2) performance dropped clearly in our cross-domain tests. Not clinically validated. Grad-CAM, MS-CLA, and graph views explain the model, not the disease.',
+        camClassNote: 'Grad-CAM class',
       },
     },
     pdf: {
@@ -781,12 +807,12 @@ export const translations: Record<Language, TranslationContent> = {
       ctaPrimary: 'Coba sekarang',
       ctaSecondary: 'Lihat cara kerjanya',
       mockupTitle: 'Pratinjau Skrining · Area Makula',
-      mockupConfidence: 'Keyakinan 91%',
+      mockupConfidence: 'Pratinjau ilustrasi',
       mockupOverlayOn: 'Overlay Grad-CAM aktif',
       mockupOverlayOff: 'Citra fundus asli',
       mockupMildFlagLabel: 'Cabang Ringan vs Non-Ringan',
-      mockupMildFlagValue: 'Indikasi NPDR Ringan (93%)',
-      mockupRegionNote: 'Mikroaneurisma makula temporal disoroti',
+      mockupMildFlagValue: 'Contoh tata letak saja',
+      mockupRegionNote: 'Contoh Grad-CAM dari model · bukan diagnosis',
       trustNote: 'Pendukung skrining saja · Bukan diagnosis medis · Riset ITS Surabaya',
     },
     problem: {
@@ -829,7 +855,7 @@ export const translations: Record<Language, TranslationContent> = {
           number: '02',
           title: 'Prapemrosesan cerdas',
           description:
-            'Pemotongan tepi otomatis, peningkatan kontras Green-CLAHE, dan normalisasi warna LAB memperjelas lesi mikro.',
+            'Tepi hitam kamera dipotong, citra di-pad menjadi persegi lalu diubah ke RGB 384 × 384, persis seperti saat pelatihan.',
         },
         {
           number: '03',
@@ -864,10 +890,10 @@ export const translations: Record<Language, TranslationContent> = {
           id: 'preprocess',
           step: '02',
           title: 'Prapemrosesan',
-          shortCaption: 'Auto-crop, Green-CLAHE, dan normalisasi LAB.',
+          shortCaption: 'Auto-crop, pad persegi, RGB 384 × 384.',
           detail:
-            'Menghilangkan tepi hitam kamera, meningkatkan kontras pembuluh darah dan mikroaneurisma pada kanal hijau dengan CLAHE, serta menstandarkan pencahayaan ruang warna CIELAB.',
-          subItems: ['Auto-crop', 'Green-CLAHE', 'Normalisasi LAB'],
+            'Menghilangkan tepi hitam kamera, mem-pad retina menjadi persegi, lalu mengubahnya ke RGB 384 × 384 dengan normalisasi ImageNet. Tidak ada peningkatan kontras, sehingga model melihat masukan yang sama seperti saat pelatihan.',
+          subItems: ['Auto-crop', 'Pad persegi', 'RGB 384 × 384'],
         },
         {
           id: 'vgg19',
@@ -911,7 +937,7 @@ export const translations: Record<Language, TranslationContent> = {
         {
           id: 'preprocessed',
           title: 'Citra hasil prapemrosesan',
-          subtitle: 'Auto-crop · Green-CLAHE · LAB',
+          subtitle: 'Auto-crop · pad · 384 px RGB',
           description:
             'Meningkatkan kontras mikrovaskular dan menyetarakan pencahayaan kamera agar titik mikroaneurisma terlihat lebih tegas.',
         },
@@ -936,7 +962,7 @@ export const translations: Record<Language, TranslationContent> = {
       heading: 'Diukur dengan fokus pada recall NPDR Ringan',
       subheading:
         'Akurasi keseluruhan saja dapat menutupi kasus tahap awal yang terlewat. MildSight memantau recall NPDR Ringan berdampingan dengan kesesuaian klasifikasi.',
-      datasetNote: 'Dievaluasi pada APTOS 2019 dan Messidor-2.',
+      datasetNote: 'OOF 5 fold APTOS 2019; uji lintas domain Messidor-2 dilaporkan terpisah.',
       benchmarkNotice:
         'Angka pratinjau tolok ukur ditampilkan untuk demonstrasi antarmuka; ganti dengan metrik publikasi akhir penelitian.',
       chartTitle: 'Multitask MS-CLA + GCN dibanding Baseline VGG19',
@@ -976,7 +1002,7 @@ export const translations: Record<Language, TranslationContent> = {
         'Deteksi Dini Retinopati Diabetik Ringan melalui Multi-Scale Cross-Lesion Attention dan Pembelajaran Multitask Graph Convolutional Network',
       projectSummary:
         'Dikembangkan sebagai inisiatif riset AI biomedis di ITS Surabaya untuk mengatasi ketimpangan kelas serta rendahnya visibilitas lesi halus pada skrining retinopati diabetik tahap awal.',
-      publicationMeta: 'Surabaya, Indonesia · Tolok ukur: APTOS 2019 & Messidor-2',
+      publicationMeta: 'Surabaya, Indonesia · Data: APTOS 2019 (pelatihan), DDR, IDRiD, Messidor-2 (lintas domain)',
       teamHeading: 'Tim Peneliti',
       members: [
         {
@@ -1014,7 +1040,7 @@ export const translations: Record<Language, TranslationContent> = {
         {
           question: 'Mengapa MildSight berfokus khusus pada NPDR Ringan?',
           answer:
-            'NPDR Ringan adalah tahap awal retinopati diabetik yang tampak dan merupakan jendela terbaik untuk pencegahan dini. Karena sering hanya berupa beberapa titik mikroaneurisma sangat kecil, model standar kerap mengklasifikasikannya sebagai Tidak Ada DR. MildSight menambahkan Green-CLAHE, atensi MS-CLA, serta cabang biner Ringan vs Non-Ringan untuk meningkatkan sensitivitas awal.',
+            'NPDR Ringan adalah tahap awal retinopati diabetik yang tampak dan merupakan jendela terbaik untuk pencegahan dini. Karena sering hanya berupa beberapa titik mikroaneurisma sangat kecil, model standar kerap mengklasifikasikannya sebagai Tidak Ada DR. MildSight menambahkan atensi MS-CLA, jaringan konvolusi graf, serta cabang biner Ringan vs Non-Ringan untuk meningkatkan sensitivitas awal.',
         },
         {
           question: 'Jenis citra retina apa yang paling sesuai untuk alat ini?',
@@ -1068,11 +1094,13 @@ export const translations: Record<Language, TranslationContent> = {
         errorInvalidType:
           'Format berkas tidak didukung. Mohon unggah citra fundus retina berformat JPG atau PNG.',
         errorTooLarge: 'Ukuran berkas melebihi 10 MB. Mohon pilih citra JPG atau PNG yang lebih kecil.',
+        errorApi: 'Server analisis mengembalikan kesalahan. Coba lagi atau gunakan gambar lain.',
+        errorApiDown: 'Server analisis tidak dapat dijangkau. Jalankan backend (lihat backend/README.md) lalu coba lagi.',
         readyTitle: 'Citra siap untuk skrining',
         changeFile: 'Ganti citra',
         startAnalysis: 'Mulai analisis skrining',
         samplesTitle: 'Atau gunakan citra fundus sampel',
-        samplesSubtitle: 'Pilih salah satu dari tiga kasus referensi klinis untuk melihat hasil lengkap',
+        samplesSubtitle: 'Pilih salah satu dari tiga citra ilustrasi (bukan data pasien terverifikasi) untuk menjalankan model secara langsung',
         useSampleAction: 'Analisis sampel',
         privacyTitle: 'Pemrosesan lokal khusus sesi ini',
         privacyBody:
@@ -1088,7 +1116,7 @@ export const translations: Record<Language, TranslationContent> = {
           grading: 'Klasifikasi',
         },
         stepSubtitles: {
-          preprocessing: 'Auto-crop, Green-CLAHE & normalisasi LAB',
+          preprocessing: 'Auto-crop, pad persegi & RGB 384 px',
           features: 'Peta fitur multi-resolusi VGG19',
           graph: 'Atensi MS-CLA & topologi lesi GCN',
           grading: 'Klasifikasi 5 tingkat ICDR + cabang biner Ringan',
@@ -1106,29 +1134,29 @@ export const translations: Record<Language, TranslationContent> = {
           original:
             'Foto fundus retina berwarna asli dalam bingkai pengamatan melingkar terstandar.',
           preprocessed:
-            'Dipotong otomatis, ditingkatkan kontrasnya dengan Green-CLAHE, dan dinormalisasi pada ruang warna LAB untuk memperjelas mikroaneurisma dan pembuluh darah.',
+            'Masukan persis model: tepi hitam dipotong, di-pad menjadi persegi, diubah ke RGB 384 × 384. Tidak ada peningkatan kontras.',
           gradcam:
-            'Gradient-weighted Class Activation Map yang menunjukkan area retina dengan kontribusi tertinggi terhadap prediksi tingkat keparahan DR.',
+            'Grad-CAM pada blok terakhir VGG19 (grid 12 × 12) untuk kelas prediksi. Peta ini menunjukkan area yang paling memengaruhi skor model, bukan lokasi lesi yang terverifikasi.',
           mscla:
-            'Peta Multi-Scale Cross-Lesion Attention yang menyoroti titik mikroaneurisma terlokalisasi dan relevansi lintas area lesi.',
+            'Besaran fitur keluaran MS-CLA (grid 24 × 24). Peta ini menunjukkan area yang direspons kuat oleh modul atensi, bukan segmentasi lesi.',
           graph:
-            'Topologi spasial Graph Convolutional Network (GCN) yang menghubungkan simpul kandidat lesi retina dan referensi anatomi.',
+            'Graf sebenarnya dengan 576 node; ditampilkan 14 node dengan besaran fitur GCN terbesar. Sisi adalah kemiripan kosinus kNN-8 di ruang fitur, sehingga dapat menghubungkan area yang berjauhan.',
         },
         opacityLabel: 'Opasitas overlay',
-        graphLegendNodes: 'Simpul lesi / vaskular menonjol',
-        graphLegendEdges: 'Sisi spasial berbobot GCN',
-        graphHoverHint: 'Arahkan kursor atau ketuk simpul untuk melihat bobot atensi regional',
+        graphLegendNodes: 'Node graf teratas (besaran fitur)',
+        graphLegendEdges: 'Sisi kemiripan fitur kNN-8',
+        graphHoverHint: 'Arahkan kursor atau ketuk node untuk melihat besaran fitur relatifnya',
         predictedGradeLabel: 'Prediksi Tingkat DR',
-        confidenceLabel: 'Keyakinan model',
+        confidenceLabel: 'Probabilitas softmax (belum dikalibrasi)',
         classBreakdownTitle: 'Distribusi keyakinan 5 tingkat DR',
         binaryCardTitle: 'Indikator Ringan vs Non-Ringan',
         binaryMildDetected: 'NPDR Ringan Terdeteksi',
         binaryNonMild: 'Pola Non-Ringan',
         binaryMildExplain:
-          'Cabang biner khusus NPDR Ringan mendeteksi pola mikrovaskular halus yang konsisten dengan retinopati tahap awal.',
+          'Skor Ringan berada pada atau di atas titik operasi yang dipilih. Ini penanda skrining, bukan diagnosis, dan alarm palsu memang diharapkan.',
         binaryNonMildExplain:
-          'Cabang biner NPDR Ringan menunjukkan citra ini lebih selaras dengan kondisi Tidak Ada DR atau tahap retinopati yang lebih lanjut.',
-        binaryScoreLabel: 'Probabilitas cabang Ringan',
+          'Skor Ringan berada di bawah titik operasi yang dipilih. Skor rendah tidak menyingkirkan NPDR Ringan; sebagian kasus Ringan terlewat di setiap titik operasi.',
+        binaryScoreLabel: 'Skor Ringan (rata-rata probabilitas Ringan 5 kelas dan head biner)',
         recommendationTitle: 'Panduan Tindak Lanjut Skrining',
         downloadPdf: 'Unduh laporan (PDF)',
         downloadingPdf: 'Membuat PDF...',
@@ -1136,6 +1164,17 @@ export const translations: Record<Language, TranslationContent> = {
         sourceFileLabel: 'Sumber citra',
         sampleTag: 'Kasus sampel',
         uploadedTag: 'Citra unggahan',
+        operatingTitle: 'Titik operasi',
+        operatingHelp: 'Pilih seberapa sensitif penanda Ringan. Sensitivitas lebih tinggi menangkap lebih banyak kasus Ringan tetapi menambah alarm palsu.',
+        operatingRecall: 'Recall Ringan',
+        operatingPrecision: 'Presisi Ringan',
+        operatingSource: 'Diestimasi dari prediksi out-of-fold 5 fold APTOS 2019 (ambang bersarang). Model web adalah fold 0 yang dilatih ulang, sehingga nilai dapat bergeser.',
+        mildScoreValue: 'Skor Ringan',
+        warnLowRes: 'Citra kecil (sisi terpendek di bawah 256 px). Prediksi pada citra beresolusi rendah kurang andal.',
+        warnNoRetina: 'Area retina yang jelas tidak terdeteksi. Ini mungkin bukan foto fundus berwarna, dan hasilnya sebaiknya diabaikan.',
+        limitationsTitle: 'Keterbatasan model ini',
+        limitationsBody: 'Dilatih hanya pada APTOS 2019. Pada kamera dan dataset lain (DDR, IDRiD, Messidor-2) performa menurun jelas pada uji lintas domain kami. Belum divalidasi secara klinis. Tampilan Grad-CAM, MS-CLA, dan graf menjelaskan model, bukan penyakitnya.',
+        camClassNote: 'Kelas Grad-CAM',
       },
     },
     pdf: {

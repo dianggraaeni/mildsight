@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# bobot model (82 MB, letakkan manual) & artefak Python
+backend/weights/*.pt
+backend/__pycache__/
+*.pyc

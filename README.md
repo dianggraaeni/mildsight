@@ -1,20 +1,14 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# MildSight
 
-# Run and deploy your AI Studio app
+Antarmuka web untuk penelitian *Optimalisasi Deteksi Mild Diabetic Retinopathy Menggunakan Pendekatan Hybrid CNN-GNN dengan Multitask Learning* (ITS).
+Front-end React + Vite; inferensi model sungguhan lewat backend FastAPI (`backend/`).
 
-This contains everything you need to run your app locally.
+## Menjalankan (demo lokal)
+1. Backend: lihat [`backend/README.md`](backend/README.md) (butuh `backend/weights/C_f0.pt`).
+2. Front-end:
+   ```bash
+   npm install
+   npm run dev      # http://localhost:3000, /api diproksikan ke 127.0.0.1:8000
+   ```
 
-View your app in AI Studio: https://ai.studio/apps/19e72d8d-3911-4067-82f7-6c050b4a52b8
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Prototipe riset, bukan alat diagnosis. Lihat bagian keterbatasan di `backend/README.md`.

@@ -1,0 +1,27 @@
+{
+  "default": "argmax",
+  "provenance": "Bobot: tahap C, APTOS fold 0 (dilatih ulang dengan resep final; checkpoint final 5 fold tidak tersimpan). Angka titik operasi: estimasi bersarang pada OOF APTOS 5 fold (n=3504), model berbeda dari bobot web, sehingga dapat bergeser. Bukan validasi klinis dan bukan hasil uji eksternal.",
+  "operating_points": {
+    "argmax": {
+      "tau": null,
+      "label_en": "Balanced (argmax)", "label_id": "Seimbang (argmax)",
+      "nested_recall_mild": 0.701, "nested_precision_mild": 0.701, "nested_accuracy": 0.870,
+      "note_en": "Mild is flagged only when it is the top class. Fewer false alarms, but about 3 in 10 Mild cases are missed.",
+      "note_id": "Ringan ditandai hanya jika menjadi kelas teratas. Alarm palsu lebih sedikit, tetapi sekitar 3 dari 10 kasus Ringan terlewat."
+    },
+    "sens85": {
+      "tau": 0.031,
+      "label_en": "High sensitivity (target recall 0.85)", "label_id": "Sensitivitas tinggi (target recall 0,85)",
+      "nested_recall_mild": 0.852, "nested_precision_mild": 0.514, "nested_accuracy": 0.841,
+      "note_en": "Lower Mild threshold (tau on the mean of 5-class Mild probability and the binary head). About half of the flags are false alarms, and Moderate recall drops.",
+      "note_id": "Ambang Ringan diturunkan (tau pada rata-rata probabilitas Ringan 5 kelas dan head biner). Sekitar separuh penanda adalah alarm palsu, dan recall Sedang menurun."
+    },
+    "sens90": {
+      "tau": 0.011,
+      "label_en": "Very high sensitivity (target recall 0.90)", "label_id": "Sensitivitas sangat tinggi (target recall 0,90)",
+      "nested_recall_mild": 0.870, "nested_precision_mild": 0.504, "nested_accuracy": 0.838,
+      "note_en": "Even lower threshold. The nested estimate reached 0.87 recall, below the 0.90 target, at similar precision.",
+      "note_id": "Ambang lebih rendah lagi. Estimasi bersarang hanya mencapai recall 0,87, di bawah target 0,90, dengan presisi serupa."
+    }
+  }
+}

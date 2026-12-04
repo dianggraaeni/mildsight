@@ -16,7 +16,9 @@ import type { DRGradeIndex, Language, TranslationContent } from '../i18n/transla
 import { SAMPLE_CASES, type SampleCase } from '../data/samples';
 import {
   analyzeFundusImage,
+  AnalysisApiError,
   type GraphNode,
+  type OperatingKey,
   type ScreeningAnalysisResult,
 } from '../utils/fundusProcessor';
 import { downloadScreeningPdfReport } from '../utils/pdfReport';
@@ -51,7 +53,12 @@ export function TryItTool({
 
   const [progress, setProgress] = useState<number>(0);
   const [activeAnalyzeStage, setActiveAnalyzeStage] = useState<number>(0);
-  const [result, setResult] = useState<ScreeningAnalysisResult | null>(null);
+  const [rawResult, setResult] = useState<ScreeningAnalysisResult | null>(null);
+  const [operatingKey, setOperatingKey] = useState<OperatingKey>('argmax');
+  // Penanda Ringan mengikuti titik operasi terpilih; semua angka lain apa adanya dari model.
+  const result: ScreeningAnalysisResult | null = rawResult
+    ? { ...rawResult, mildFlag: rawResult.operatingPoints[operatingKey].mildFlag }
+    : null;
 
   const [activeTab, setActiveTab] = useState<ViewerTab>('gradcam');
   const [overlayOpacity, setOverlayOpacity] = useState<number>(75);
@@ -81,7 +88,7 @@ export function TryItTool({
       setActiveAnalyzeStage(0);
       setHoveredNode(null);
 
-      // Start genuine HTML5 Canvas image analysis in parallel with staged visual progress
+      // Kirim citra ke backend model (hasil nyata) sambil menampilkan progres bertahap
       const analysisPromise = analyzeFundusImage(imageUrl, fileName, sample);
 
       const stageSchedule = [
@@ -101,24 +108,33 @@ export function TryItTool({
       try {
         const [computed] = await Promise.all([
           analysisPromise,
-          new Promise((resolve) => window.setTimeout(resolve, 2250)),
+          new Promise((resolve) => window.setTimeout(resolve, 900)),
         ]);
 
         timers.forEach((id) => window.clearTimeout(id));
         setProgress(100);
         setActiveAnalyzeStage(4);
         setResult(computed);
+        setOperatingKey(computed.defaultOperatingPoint);
         setActiveTab('gradcam');
         setOverlayOpacity(75);
         setStep('result');
-      } catch {
+      } catch (err) {
         timers.forEach((id) => window.clearTimeout(id));
         setStep('upload');
         setDropState('error');
-        setErrorMsg(t.tryIt.upload.errorInvalidType);
+        if (err instanceof AnalysisApiError) {
+          setErrorMsg(
+            err.kind === 'unreachable'
+              ? t.tryIt.upload.errorApiDown
+              : `${t.tryIt.upload.errorApi}${err.message ? ` (${err.message.slice(0, 160)})` : ''}`
+          );
+        } else {
+          setErrorMsg(t.tryIt.upload.errorInvalidType);
+        }
       }
     },
-    [t.tryIt.upload.errorInvalidType]
+    [t.tryIt.upload.errorInvalidType, t.tryIt.upload.errorApi, t.tryIt.upload.errorApiDown]
   );
 
   const validateAndLoadFile = useCallback(
@@ -659,9 +675,7 @@ export function TryItTool({
                 {/* Base Layer: Original or Preprocessed */}
                 <img
                   src={
-                    activeTab === 'preprocessed' || activeTab === 'mscla'
-                      ? result.preprocessedUrl
-                      : result.originalUrl
+                    activeTab === 'original' ? result.originalUrl : result.preprocessedUrl
                   }
                   alt={t.tryIt.result.viewerTabs[activeTab]}
                   referrerPolicy="no-referrer"
@@ -832,6 +846,12 @@ export function TryItTool({
               {/* Plain-Language Caption for Active Tab */}
               <p className="text-[14px] leading-[22px] text-[#4A5568]">
                 {t.tryIt.result.viewerCaptions[activeTab]}
+                {activeTab === 'gradcam' && (
+                  <span className="font-mono text-[12px] text-[#0077B6]">
+                    {' '}
+                    ({t.tryIt.result.camClassNote}: {t.grades[result.camClass as DRGradeIndex].shortName})
+                  </span>
+                )}
               </p>
             </div>
 
@@ -935,6 +955,80 @@ export function TryItTool({
                 </p>
               </div>
 
+              {/* Titik operasi: angka dari estimasi OOF, ditampilkan terbuka */}
+              <div className="rounded-[16px] bg-white border border-[#90E0EF] p-5 space-y-3">
+                <h2 className="text-[14px] font-semibold text-[#0077B6]">
+                  {t.tryIt.result.operatingTitle}
+                </h2>
+                <p className="text-[13px] leading-[20px] text-[#4A5568]">
+                  {t.tryIt.result.operatingHelp}
+                </p>
+                <div role="radiogroup" className="grid grid-cols-1 gap-2">
+                  {(['argmax', 'sens85', 'sens90'] as OperatingKey[]).map((key) => {
+                    const op = result.operatingPoints[key];
+                    const active = operatingKey === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setOperatingKey(key)}
+                        className={`text-left rounded-[12px] border px-3.5 py-2.5 cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-[#CAF0F8]/70 border-[#0077B6]'
+                            : 'bg-white border-[#90E0EF] hover:bg-[#CAF0F8]/35'
+                        }`}
+                      >
+                        <span className="flex flex-col gap-0.5">
+                          <span className="text-[14px] font-semibold text-[#03045E]">
+                            {language === 'id' ? op.label_id : op.label_en}
+                          </span>
+                          <span className="font-mono tabular-nums text-[12px] text-[#4A5568]">
+                            {t.tryIt.result.operatingRecall} {op.nested_recall_mild.toFixed(2)} ·{' '}
+                            {t.tryIt.result.operatingPrecision} {op.nested_precision_mild.toFixed(2)}
+                          </span>
+                        </span>
+                        {active && (
+                          <span className="block mt-1 text-[12.5px] leading-[19px] text-[#4A5568]">
+                            {language === 'id' ? op.note_id : op.note_en}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[12px] leading-[18px] text-[#4A5568]">
+                  {t.tryIt.result.mildScoreValue}:{' '}
+                  <span className="font-mono tabular-nums font-semibold text-[#03045E]">
+                    {result.mildProbability.toFixed(3)}
+                  </span>{' '}
+                  · {t.tryIt.result.operatingSource}
+                </p>
+              </div>
+
+              {result.warnings.length > 0 && (
+                <div className="rounded-[12px] border border-[#F59E0B] bg-[#FEF3C7]/60 px-4 py-3 space-y-1">
+                  {result.warnings.map((w) => (
+                    <p key={w} className="text-[13px] leading-[20px] text-[#92400E]">
+                      {w === 'low_resolution' ? t.tryIt.result.warnLowRes : t.tryIt.result.warnNoRetina}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              <div className="rounded-[12px] border border-[#90E0EF] bg-[#CAF0F8]/30 px-4 py-3 space-y-1">
+                <h3 className="text-[13px] font-semibold text-[#03045E]">
+                  {t.tryIt.result.limitationsTitle}
+                </h3>
+                <p className="text-[12.5px] leading-[19px] text-[#4A5568]">
+                  {t.tryIt.result.limitationsBody}
+                </p>
+                <p className="text-[11.5px] leading-[17px] text-[#6B7280]">
+                  {result.modelName} · {result.latencyMs} ms
+                </p>
+              </div>
+
               {/* Clinical Recommendation & Actions Card */}
               <div className="rounded-[16px] bg-white border border-[#90E0EF] p-6 space-y-5">
                 <div className="space-y-2">
@@ -955,7 +1049,7 @@ export function TryItTool({
                   </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                <div className="flex flex-col gap-3 pt-1">
                   <Button
                     variant="primary"
                     size="md"
