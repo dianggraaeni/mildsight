@@ -128,18 +128,32 @@ def _graph_render(im, nodes, edges, size=768):
 
 
 class Predictor:
-    def __init__(self, ckpt: str, device: str = "cpu"):
-        self.device = torch.device(device)
-        self.model = HybridNet(mtl=True); sd = torch.load(ckpt, map_location="cpu", weights_only=False)
-        self.model.load_state_dict(sd, strict=True); self.model.to(self.device).eval()   # strict: kunci harus cocok persis
-        self.ckpt = Path(ckpt).name; self.n_params = sum(p.numel() for p in self.model.parameters())
+    """Ansambel bobot tahap C (C_f0..C_f4). Semua bobot yang ditemukan dipakai; satu bobot pun tetap berfungsi.
+    Probabilitas = rata-rata softmax/sigmoid antar anggota (masing-masing dengan TTA). Grad-CAM, MS-CLA, dan graf
+    dihitung sekali dari anggota pertama agar waktu respons tetap wajar."""
+
+    def __init__(self, ckpts, device: str = "cpu"):
+        if isinstance(ckpts, (str, Path)): ckpts = [ckpts]
+        ckpts = [Path(c) for c in ckpts]
+        if not ckpts: raise ValueError("Tidak ada bobot model yang ditemukan.")
+        self.device = torch.device(device); self.models = []
+        for c in ckpts:
+            m = HybridNet(mtl=True); sd = torch.load(str(c), map_location="cpu", weights_only=False)
+            m.load_state_dict(sd, strict=True); m.to(self.device).eval()   # strict: kunci harus cocok persis
+            self.models.append(m)
+        self.model = self.models[0]
+        self.ckpts = [c.name for c in ckpts]; self.ckpt = ", ".join(self.ckpts)
+        self.n_params = sum(p.numel() for p in self.model.parameters())
 
     @torch.no_grad()
-    def _predict_tta(self, x):
-        """Identik `predict(..., tta=True)` di notebook: rata-rata softmax dan sigmoid atas [x, flip(3), flip(2)]."""
+    def _predict_tta(self, x, fast: bool = False):
+        """Per anggota identik `predict(..., tta=True)` di notebook (rata-rata atas [x, flip(3), flip(2)]),
+        lalu dirata-rata antar anggota ansambel. fast=True hanya memakai anggota pertama."""
+        members = self.models[:1] if fast else self.models
         ps, pbs = [], []
-        for v in (x, x.flip(3), x.flip(2)):
-            lg, bl = self.model(v); ps.append(F.softmax(lg.float(), 1)); pbs.append(torch.sigmoid(bl.float()))
+        for m in members:
+            for v in (x, x.flip(3), x.flip(2)):
+                lg, bl = m(v); ps.append(F.softmax(lg.float(), 1)); pbs.append(torch.sigmoid(bl.float()))
         return torch.stack(ps).mean(0)[0].cpu().numpy(), float(torch.stack(pbs).mean(0)[0])
 
     def _explain(self, x, target):
@@ -190,14 +204,14 @@ class Predictor:
         mx = max(vals) if vals else 1.0
         return nodes, [dict(**{"from": f"n{a}", "to": f"n{b}"}, strength=round(v / mx, 3)) for a, b, v in edges]
 
-    def analyze(self, data: bytes):
+    def analyze(self, data: bytes, fast: bool = False):
         t0 = time.perf_counter()
         t_pre0 = time.perf_counter()
         im, x, info = preprocess(data); x = x.to(self.device); warnings = []
         t_pre = (time.perf_counter() - t_pre0) * 1000.0
         if min(info["width"], info["height"]) < 256: warnings.append("low_resolution")
         if info["foreground_fraction"] < 0.15: warnings.append("no_clear_retina")
-        P5, pb = self._predict_tta(x); score = (float(P5[MILD]) + pb) / 2            # definisi skor Mild penelitian (tahap C)
+        P5, pb = self._predict_tta(x, fast=fast); score = (float(P5[MILD]) + pb) / 2            # definisi skor Mild penelitian (tahap C)
         grade = int(P5.argmax()); ex = self._explain(x, None)
 
         t_vis0 = time.perf_counter()
@@ -231,4 +245,5 @@ class Predictor:
             operatingPoints=ops, defaultOperatingPoint=OPERATING["default"], camClass=ex["cam_class"],
             images=imgs, graph=dict(nodes=nodes, edges=edges, totalNodes=GRID * GRID),
             image=info, warnings=warnings, model=dict(name="VGG19 + MS-CLA + kNN-8 GCN + MTL (tahap C)", checkpoint=self.ckpt, parameters=self.n_params,
+            ensembleSize=1 if fast else len(self.models), checkpoints=self.ckpts[:1] if fast else self.ckpts,
             provenance=OPERATING["provenance"]), latencyMs=int(total_ms), timings=timings)
