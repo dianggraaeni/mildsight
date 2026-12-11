@@ -2,20 +2,24 @@ export type Language = 'en' | 'id';
 
 export type DRGradeIndex = 0 | 1 | 2 | 3 | 4;
 
+export type OperatingKeyText = 'argmax' | 'sens85' | 'sens90';
+
 export interface TranslationContent {
   meta: {
     productName: string;
     tagline: string;
+    description: string;
   };
   nav: {
     home: string;
     howItWorks: string;
-    technology: string;
-    research: string;
-    tryIt: string;
+    why: string;
     cta: string;
     openMenu: string;
     closeMenu: string;
+    switchToDark: string;
+    switchToLight: string;
+    themeLabel: string;
   };
   disclaimer: {
     short: string;
@@ -33,128 +37,24 @@ export interface TranslationContent {
     }
   >;
   hero: {
-    kicker: string;
     headline: string;
     subheadline: string;
     ctaPrimary: string;
     ctaSecondary: string;
-    mockupTitle: string;
-    mockupConfidence: string;
-    mockupOverlayOn: string;
-    mockupOverlayOff: string;
-    mockupMildFlagLabel: string;
-    mockupMildFlagValue: string;
-    mockupRegionNote: string;
-    trustNote: string;
+    slideHint: string;
+    slides: { alt: string; caption: string }[];
   };
-  problem: {
-    sectionLabel: string;
+  why: {
     heading: string;
-    stats: {
-      value: string;
-      label: string;
-      detail: string;
-    }[];
-    mildInsightTitle: string;
-    mildInsightBody: string;
+    subheading: string;
+    items: { title: string; description: string }[];
+    highlightTitle: string;
+    highlightBody: string;
   };
   howItWorks: {
-    sectionLabel: string;
     heading: string;
     subheading: string;
-    steps: {
-      number: string;
-      title: string;
-      description: string;
-    }[];
-  };
-  technology: {
-    sectionLabel: string;
-    heading: string;
-    subheading: string;
-    interactiveHint: string;
-    stages: {
-      id: string;
-      step: string;
-      title: string;
-      shortCaption: string;
-      detail: string;
-      subItems?: string[];
-    }[];
-    outputsTitle: string;
-    outputFiveClass: string;
-    outputFiveClassDesc: string;
-    outputBinary: string;
-    outputBinaryDesc: string;
-  };
-  explainability: {
-    sectionLabel: string;
-    heading: string;
-    caption: string;
-    cards: {
-      id: 'preprocessed' | 'gradcam' | 'mscla';
-      title: string;
-      subtitle: string;
-      description: string;
-    }[];
-  };
-  performance: {
-    sectionLabel: string;
-    heading: string;
-    subheading: string;
-    datasetNote: string;
-    benchmarkNotice: string;
-    chartTitle: string;
-    chartSubtitle: string;
-    legendOurs: string;
-    legendBaseline: string;
-    metrics: {
-      mildRecall: string;
-      accuracy: string;
-      auc: string;
-      qwk: string;
-    };
-    metricHints: {
-      mildRecall: string;
-      accuracy: string;
-      auc: string;
-      qwk: string;
-    };
-  };
-  teaser: {
-    sectionLabel: string;
-    heading: string;
-    subheading: string;
-    dropTitle: string;
-    dropSub: string;
-    browseBtn: string;
-    openToolBtn: string;
-    privacyShort: string;
-  };
-  research: {
-    sectionLabel: string;
-    heading: string;
-    institution: string;
-    department: string;
-    projectTitle: string;
-    projectSummary: string;
-    publicationMeta: string;
-    teamHeading: string;
-    members: {
-      initials: string;
-      name: string;
-      role: string;
-      affiliation: string;
-      focus: string;
-    }[];
-  };
-  faq: {
-    sectionLabel: string;
-    heading: string;
-    items: {
-      question: string;
-      answer: string;
-    }[];
+    steps: { number: string; title: string; description: string }[];
   };
   finalCta: {
     heading: string;
@@ -164,11 +64,12 @@ export interface TranslationContent {
   footer: {
     tagline: string;
     navigationTitle: string;
-    resourcesTitle: string;
     languageTitle: string;
+    themeTitle: string;
     backToTop: string;
     copyright: string;
     institutionNote: string;
+    institution: string;
   };
   tryIt: {
     pageTitle: string;
@@ -187,6 +88,7 @@ export interface TranslationContent {
       formatsNote: string;
       errorInvalidType: string;
       errorTooLarge: string;
+      errorNotRetina: string;
       errorApi: string;
       errorApiDown: string;
       readyTitle: string;
@@ -230,9 +132,29 @@ export interface TranslationContent {
         graph: string;
       };
       opacityLabel: string;
+      summaryTitle: string;
+      summaryGradeLine: string;
+      summaryMildLine: string;
+      summaryYes: string;
+      summaryNo: string;
+      agreementLabel: string;
+      agreementHigh: string;
+      agreementReview: string;
+      severityTitle: string;
+      binaryResultLabel: string;
+      binaryNotMildLabel: string;
+      binaryMildLabel: string;
+      imageSectionTitle: string;
+      imageSectionSubtitle: string;
+      enlargeHint: string;
+      closeImage: string;
+      legendLow: string;
+      legendHigh: string;
       graphLegendNodes: string;
       graphLegendEdges: string;
       graphHoverHint: string;
+      graphNodeLabel: string;
+      graphNodeAttention: string;
       predictedGradeLabel: string;
       confidenceLabel: string;
       classBreakdownTitle: string;
@@ -246,6 +168,7 @@ export interface TranslationContent {
       downloadPdf: string;
       downloadingPdf: string;
       analyzeAnother: string;
+      retakePhoto: string;
       sourceFileLabel: string;
       sampleTag: string;
       uploadedTag: string;
@@ -254,12 +177,21 @@ export interface TranslationContent {
       operatingRecall: string;
       operatingPrecision: string;
       operatingSource: string;
+      operatingOptions: Record<OperatingKeyText, { label: string; note: string }>;
       mildScoreValue: string;
       warnLowRes: string;
       warnNoRetina: string;
       limitationsTitle: string;
       limitationsBody: string;
       camClassNote: string;
+      perfTitle: string;
+      perfPreprocessing: string;
+      perfFeatures: string;
+      perfGraphBuild: string;
+      perfGnnForward: string;
+      perfGradcam: string;
+      perfVisualization: string;
+      perfTotal: string;
     };
   };
   pdf: {
@@ -283,915 +215,625 @@ export const translations: Record<Language, TranslationContent> = {
   en: {
     meta: {
       productName: 'MildSight',
-      tagline: 'Catch mild diabetic retinopathy earlier.',
+      tagline: 'Spot early diabetic eye disease sooner.',
+      description:
+        'MildSight helps doctors review retinal photos and notice early signs of diabetic eye disease sooner, so patients can be referred to an eye specialist on time. Upload a photo and get a clear result in seconds.',
     },
     nav: {
       home: 'Home',
       howItWorks: 'How it works',
-      technology: 'Technology',
-      research: 'Research',
-      tryIt: 'Try it',
+      why: 'Why MildSight',
       cta: 'Try it now',
-      openMenu: 'Open navigation menu',
-      closeMenu: 'Close navigation menu',
+      openMenu: 'Open menu',
+      closeMenu: 'Close menu',
+      switchToDark: 'Switch to dark mode',
+      switchToLight: 'Switch to light mode',
+      themeLabel: 'Display mode',
     },
     disclaimer: {
-      label: 'Clinical Screening Notice',
-      short:
-        'This tool supports screening and is not a medical diagnosis. Consult an ophthalmologist.',
-      full: 'MildSight is an AI-assisted screening support prototype developed for research and clinical triage support. It does not provide a medical diagnosis. Always consult a qualified ophthalmologist for definitive evaluation and treatment.',
+      label: 'Please note',
+      short: 'This tool supports screening and is not a medical diagnosis. Please consult an eye specialist.',
+      full: 'MildSight is a screening support tool. It does not give a medical diagnosis. Every result must be reviewed by a qualified eye specialist before any clinical decision is made.',
     },
     grades: {
       0: {
-        name: 'No DR',
-        shortName: 'No DR',
-        description: 'No visible signs of diabetic retinopathy detected.',
+        name: 'No retinopathy',
+        shortName: 'None',
+        description: 'On this photo, the system estimates no signs of diabetic retinopathy.',
         recommendation:
-          'No retinal lesions consistent with diabetic retinopathy were flagged. Maintain routine annual dilated eye examinations and regular glycemic monitoring as advised by your physician.',
-        urgency: 'Routine annual follow-up',
+          'No signs were highlighted on this photo. Continue routine yearly eye examinations and regular blood sugar checks as advised by the treating doctor.',
+        urgency: 'Routine yearly check',
       },
       1: {
-        name: 'Mild NPDR',
+        name: 'Mild retinopathy',
         shortName: 'Mild',
-        description: 'Subtle microaneurysms detected in the retinal microvasculature.',
+        description: 'The system estimates possible early, mild changes on this photo.',
         recommendation:
-          'Early microvascular signs consistent with Mild Non-Proliferative Diabetic Retinopathy were flagged. Schedule a comprehensive evaluation with an ophthalmologist within 6 to 12 months and review blood glucose and blood pressure targets with your care team.',
-        urgency: 'Ophthalmology review recommended',
+          'Possible early changes were highlighted. Arrange a full eye examination with an eye specialist within 6 to 12 months, and review blood sugar and blood pressure targets with the care team.',
+        urgency: 'Eye specialist visit advised',
       },
       2: {
-        name: 'Moderate NPDR',
+        name: 'Moderate retinopathy',
         shortName: 'Moderate',
-        description: 'Multiple microaneurysms and retinal hemorrhages detected.',
+        description: 'The system estimates a possible moderate level on this photo. Please confirm with a specialist.',
         recommendation:
-          'Findings suggest Moderate Non-Proliferative Diabetic Retinopathy. Arrange an ophthalmologist consultation within 3 to 6 months for clinical grading and monitoring for macular edema.',
-        urgency: 'Prompt clinical evaluation',
+          'The result suggests a possible moderate level. Arrange an eye specialist consultation within 3 to 6 months for confirmation and follow-up.',
+        urgency: 'Check soon',
       },
       3: {
-        name: 'Severe NPDR',
+        name: 'Severe retinopathy',
         shortName: 'Severe',
-        description: 'Extensive intraretinal hemorrhages and vascular changes flagged.',
+        description: 'The system estimates a possible severe level on this photo. Specialist review is needed.',
         recommendation:
-          'High-risk retinal features consistent with Severe Non-Proliferative Diabetic Retinopathy were detected. Seek prompt referral to a retina specialist or ophthalmologist within 2 to 4 weeks to assess progression risk.',
-        urgency: 'Urgent ophthalmology referral',
+          'The result suggests a possible severe level. Please refer to an eye specialist within 2 to 4 weeks.',
+        urgency: 'Urgent referral',
       },
       4: {
-        name: 'Proliferative DR',
-        shortName: 'Proliferative',
-        description: 'Signs of neovascularization or advanced retinal damage flagged.',
+        name: 'Advanced retinopathy',
+        shortName: 'Advanced',
+        description: 'The system estimates a possible advanced level on this photo. Immediate specialist review is needed.',
         recommendation:
-          'Critical vision-threatening features consistent with Proliferative Diabetic Retinopathy were detected. Arrange immediate ophthalmologist evaluation to determine appropriate clinical intervention.',
-        urgency: 'Immediate specialist referral',
+          'The result suggests a possible advanced level that may threaten vision. Please arrange an eye specialist evaluation immediately.',
+        urgency: 'Emergency referral',
       },
     },
     hero: {
-      kicker: 'AI-Assisted Retinal Screening · Early NPDR Focus',
-      headline: 'Catch mild diabetic retinopathy earlier.',
+      headline: 'Spot early diabetic eye disease sooner.',
       subheadline:
-        'An explainable retinal screening tool designed to highlight subtle microaneurysms in Mild NPDR—helping primary care and eye screening teams prioritize timely ophthalmology referrals.',
+        'MildSight helps your team review retinal photos with confidence, so patients with early signs reach an eye specialist on time.',
       ctaPrimary: 'Try it now',
       ctaSecondary: 'See how it works',
-      mockupTitle: 'Screening Preview · Macular Region',
-      mockupConfidence: 'Illustrative preview',
-      mockupOverlayOn: 'Grad-CAM overlay on',
-      mockupOverlayOff: 'Original fundus',
-      mockupMildFlagLabel: 'Mild vs Non-Mild Head',
-      mockupMildFlagValue: 'Example layout only',
-      mockupRegionNote: 'Grad-CAM example from the model · not a diagnosis',
-      trustNote: 'Screening support only · Not a medical diagnosis · Research from ITS Surabaya',
-    },
-    problem: {
-      sectionLabel: 'Clinical Challenge',
-      heading: 'Why early screening matters before vision changes begin',
-      stats: [
+      slideHint: 'Tap the image to see what MildSight shows',
+      slides: [
+        { alt: 'Retinal photo of a patient', caption: '' },
         {
-          value: '537M+',
-          label: 'Adults living with diabetes worldwide',
-          detail: 'Illustrative IDF global estimate; projected to rise steadily across Southeast Asia.',
-        },
-        {
-          value: '~1 in 3',
-          label: 'Develop diabetic retinopathy',
-          detail: 'Many remain asymptomatic during early microvascular stages without fundus screening.',
-        },
-        {
-          value: '>90%',
-          label: 'Severe vision loss is preventable',
-          detail: 'Timely detection and ophthalmology follow-up dramatically reduce blindness risk.',
+          alt: 'The same retinal photo with highlighted areas',
+          caption: 'MildSight highlights the areas of the retina that deserve a closer look.',
         },
       ],
-      mildInsightTitle: 'Why Mild NPDR is the hardest stage to catch',
-      mildInsightBody:
-        'Mild non-proliferative diabetic retinopathy often presents with only a handful of tiny pinpoint microaneurysms—sometimes only a few pixels wide in a standard fundus photograph—making it easy to overlook in high-volume screening.',
+    },
+    why: {
+      heading: 'Why clinics choose MildSight',
+      subheading:
+        'Built for busy clinics and screening teams who need a fast, clear and dependable second look.',
+      items: [
+        {
+          title: 'Notice early signs sooner',
+          description:
+            'Early changes are small and easy to miss on a busy day. MildSight is designed to pay special attention to them.',
+        },
+        {
+          title: 'Results in seconds',
+          description: 'Upload a retinal photo and see a clear result in moments, with no setup and no special training.',
+        },
+        {
+          title: 'See what it sees',
+          description:
+            'Every result comes with a highlighted photo, so you can judge for yourself whether the system looked at the right place.',
+        },
+        {
+          title: 'Ready to share',
+          description: 'Download a clean one page report to attach to the patient record or to your referral letter.',
+        },
+        {
+          title: 'Privacy first',
+          description: 'Photos are checked on the spot and are not saved.',
+        },
+      ],
+      highlightTitle: 'The mild stage is the easiest to miss',
+      highlightBody:
+        'In the early stage, changes can be only a few tiny spots. Catching them sooner gives patients more time to protect their sight.',
     },
     howItWorks: {
-      sectionLabel: 'Screening Workflow',
-      heading: 'How it works in four clear steps',
-      subheading:
-        'Designed to integrate smoothly into retinal screening workflows with transparent visual evidence at every stage.',
+      heading: 'Four simple steps',
+      subheading: 'From photo to result in a few moments.',
       steps: [
         {
           number: '01',
-          title: 'Upload fundus image',
-          description:
-            'Drop a standard color retinal fundus photograph in JPG or PNG format, or select a sample case.',
+          title: 'Upload a retinal photo',
+          description: 'Add a color retinal photo in JPG or PNG format, or start with one of our sample photos.',
         },
         {
           number: '02',
-          title: 'Smart preprocessing',
-          description:
-            'Black camera borders are cropped, the image is padded to a square and resized to 384 × 384 RGB, exactly as during training.',
+          title: 'Automatic preparation',
+          description: 'MildSight tidies the photo for you. There is nothing to adjust.',
         },
         {
           number: '03',
-          title: 'AI grading',
-          description:
-            'Our multitask VGG19 + MS-CLA + GCN architecture predicts both the 5-level DR grade and a dedicated Mild NPDR alert.',
+          title: 'Smart review',
+          description: 'The system estimates the level of retinopathy and gives an extra alert for the mild stage.',
         },
         {
           number: '04',
-          title: 'Explainable result',
-          description:
-            'Inspect Grad-CAM heatmaps, MS-CLA attention regions, and retinal lesion graphs alongside a downloadable PDF summary.',
-        },
-      ],
-    },
-    technology: {
-      sectionLabel: 'Model Architecture',
-      heading: 'Built specifically to notice tiny, distributed lesions',
-      subheading:
-        'Instead of relying on a single black-box classifier, MildSight combines contrast-focused preprocessing, multi-scale lesion attention, and graph reasoning.',
-      interactiveHint: 'Select any stage below to inspect its role in the screening pipeline.',
-      stages: [
-        {
-          id: 'input',
-          step: '01',
-          title: 'Fundus Image',
-          shortCaption: 'Raw color retinal photograph from a fundus camera.',
-          detail:
-            'Accepts standard 2D RGB color fundus images across varying camera fields of view and lighting conditions.',
-        },
-        {
-          id: 'preprocess',
-          step: '02',
-          title: 'Preprocessing',
-          shortCaption: 'Auto-crop, square padding, 384 × 384 RGB.',
-          detail:
-            'Removes black camera borders, pads the retina to a square, and resizes it to 384 × 384 RGB with ImageNet normalization. No contrast enhancement is applied, so the model sees the same input as in training.',
-          subItems: ['Auto-crop', 'Square padding', '384 × 384 RGB'],
-        },
-        {
-          id: 'vgg19',
-          step: '03',
-          title: 'VGG19 Backbone',
-          shortCaption: 'Extracts hierarchical vascular and retinal texture features.',
-          detail:
-            'A fine-tuned VGG19 convolutional encoder produces multi-resolution feature maps capturing fine pinpoint spots as well as broader vascular patterns.',
-        },
-        {
-          id: 'mscla',
-          step: '04',
-          title: 'MS-CLA',
-          shortCaption: 'Multi-Scale Cross-Lesion Attention focuses on micro-lesions.',
-          detail:
-            'Multi-Scale Cross-Lesion Attention weighs small local anomalies against surrounding retinal context so subtle microaneurysms are not drowned out by normal background tissue.',
-        },
-        {
-          id: 'gcn',
-          step: '05',
-          title: 'GCN',
-          shortCaption: 'Graph Convolutional Network models spatial lesion links.',
-          detail:
-            'Represents salient retinal regions as graph nodes and propagates contextual information across spatial edges to distinguish isolated artifacts from true diabetic lesions.',
-        },
-      ],
-      outputsTitle: 'Multitask Learning Outputs',
-      outputFiveClass: '5-Level DR Grade',
-      outputFiveClassDesc:
-        'Classifies severity across ICDR levels: No DR, Mild, Moderate, Severe, and Proliferative.',
-      outputBinary: 'Mild vs Non-Mild Flag',
-      outputBinaryDesc:
-        'Auxiliary binary head dedicated to boosting sensitivity for hard-to-spot Mild NPDR cases.',
-    },
-    explainability: {
-      sectionLabel: 'Visual Transparency',
-      heading: 'See what the AI looked at.',
-      caption:
-        'Every screening result pairs its predicted grade with visual maps so clinicians can verify whether attention aligns with genuine retinal findings.',
-      cards: [
-        {
-          id: 'preprocessed',
-          title: 'Preprocessed image',
-          subtitle: 'Auto-crop · pad · 384 px RGB',
-          description:
-            'Enhances micro-vascular contrast and normalizes uneven camera illumination so pinpoint microaneurysms stand out clearly.',
-        },
-        {
-          id: 'gradcam',
-          title: 'Grad-CAM heatmap',
-          subtitle: 'Spatial class activation',
-          description:
-            'Highlights which retinal regions contributed most strongly to the predicted diabetic retinopathy severity level.',
-        },
-        {
-          id: 'mscla',
-          title: 'MS-CLA attention map',
-          subtitle: 'Multi-scale lesion focus',
-          description:
-            'Visualizes fine-scale cross-lesion attention weights locked onto localized microaneurysm clusters near the macula.',
-        },
-      ],
-    },
-    performance: {
-      sectionLabel: 'Validation Benchmarks',
-      heading: 'Measured with a focus on Mild NPDR recall',
-      subheading:
-        'Standard accuracy alone can hide missed early cases. MildSight tracks Mild NPDR recall alongside overall grading agreement.',
-      datasetNote: 'APTOS 2019 5-fold out-of-fold; cross-domain tests on Messidor-2 are reported separately.',
-      benchmarkNotice:
-        'Placeholder benchmark figures shown for interface preview; replace with final published thesis metrics.',
-      chartTitle: 'Multitask MS-CLA + GCN vs. VGG19 Baseline',
-      chartSubtitle: 'Comparative evaluation scores across benchmark cohorts (preview values)',
-      legendOurs: 'MildSight (MS-CLA + GCN)',
-      legendBaseline: 'VGG19 Baseline',
-      metrics: {
-        mildRecall: 'Mild Recall',
-        accuracy: 'Accuracy',
-        auc: 'ROC-AUC',
-        qwk: 'Quadratic Weighted Kappa',
-      },
-      metricHints: {
-        mildRecall: 'Sensitivity on Grade 1 cases',
-        accuracy: '5-class overall accuracy',
-        auc: 'Macro one-vs-rest AUC',
-        qwk: 'Ordinal clinical agreement',
-      },
-    },
-    teaser: {
-      sectionLabel: 'Interactive Screening Tool',
-      heading: 'Try MildSight directly in your browser',
-      subheading:
-        'Upload a de-identified fundus photograph or explore curated sample cases to inspect preprocessing, Grad-CAM heatmaps, MS-CLA attention, and graph structure.',
-      dropTitle: 'Drop a fundus image here to start screening',
-      dropSub: 'Supports JPG and PNG up to 10 MB · Processed locally for preview',
-      browseBtn: 'Browse file',
-      openToolBtn: 'Open screening tool',
-      privacyShort: 'Images are never permanently stored. Screening support only.',
-    },
-    research: {
-      sectionLabel: 'Academic Research',
-      heading: 'Research & Team',
-      institution: 'Institut Teknologi Sepuluh Nopember (ITS)',
-      department: 'Department of Informatics · Intelligent Medical Imaging Research',
-      projectTitle:
-        'Early Detection of Mild Diabetic Retinopathy via Multi-Scale Cross-Lesion Attention and Graph Convolutional Multitask Learning',
-      projectSummary:
-        'Developed as a dedicated biomedical AI research initiative at ITS Surabaya to address class imbalance and subtle lesion visibility in early-stage diabetic retinopathy screening.',
-      publicationMeta: 'Surabaya, Indonesia · Data: APTOS 2019 (training), DDR, IDRiD, Messidor-2 (cross-domain)',
-      teamHeading: 'Research Team',
-      members: [
-        {
-          initials: 'DR',
-          name: 'Lead Researcher',
-          role: 'Principal Investigator & Model Developer',
-          affiliation: 'Institut Teknologi Sepuluh Nopember (ITS)',
-          focus: 'Retinal preprocessing, MS-CLA attention, GCN multitask modeling',
-        },
-        {
-          initials: 'S1',
-          name: 'Academic Supervisor I',
-          role: 'Primary Research Supervisor',
-          affiliation: 'Institut Teknologi Sepuluh Nopember (ITS)',
-          focus: 'Computer vision, medical image analysis, explainable AI',
-        },
-        {
-          initials: 'S2',
-          name: 'Academic Supervisor II',
-          role: 'Co-Supervisor',
-          affiliation: 'Institut Teknologi Sepuluh Nopember (ITS)',
-          focus: 'Deep learning architectures, clinical validation methodology',
-        },
-      ],
-    },
-    faq: {
-      sectionLabel: 'Common Questions',
-      heading: 'Frequently asked questions',
-      items: [
-        {
-          question: 'Is this a medical diagnosis?',
-          answer:
-            'No. MildSight is a clinical screening support and research tool—not a medical diagnosis. Any output, whether No DR or Severe NPDR, must be reviewed and confirmed by a qualified ophthalmologist before any clinical decision is made.',
-        },
-        {
-          question: 'Why does MildSight focus specifically on Mild NPDR?',
-          answer:
-            'Mild NPDR is the earliest visible stage of diabetic retinopathy and the optimal window for preventive intervention. Because it often appears as only a few tiny microaneurysms, conventional classifiers frequently misclassify Mild NPDR as No DR. MildSight adds MS-CLA attention, a graph convolutional network, and an auxiliary Mild vs Non-Mild head to improve early sensitivity.',
-        },
-        {
-          question: 'What kind of images work best with the tool?',
-          answer:
-            'Standard circular color retinal fundus photographs captured with a tabletop or portable fundus camera in JPG or PNG format work best. Blurry, heavily overexposed, or non-fundus images may reduce reliability.',
-        },
-        {
-          question: 'How is image privacy handled when I test the tool?',
-          answer:
-            'In this web screening preview, your uploaded image is processed directly in your browser session and is not saved to a database or shared with third parties. Always remove patient-identifying metadata before uploading any medical photograph.',
-        },
-        {
-          question: 'What do Grad-CAM, MS-CLA, and Graph Structure show?',
-          answer:
-            'Grad-CAM highlights broad regions influencing the severity grade, MS-CLA focuses more tightly on multi-scale lesion candidates like microaneurysms, and the Graph Structure shows how the Graph Convolutional Network connects salient retinal regions spatially.',
+          title: 'Clear result',
+          description: 'See the highlighted areas, the suggested next step, and download a report.',
         },
       ],
     },
     finalCta: {
-      heading: 'Explore explainable retinal screening in seconds',
-      subheading:
-        'Test MildSight with sample clinical cases or your own de-identified fundus photograph.',
+      heading: 'See MildSight in action',
+      subheading: 'Try it with a sample photo or your own de-identified retinal photo.',
       button: 'Try it now',
     },
     footer: {
-      tagline: 'Explainable AI screening support for earlier detection of mild diabetic retinopathy.',
-      navigationTitle: 'Navigation',
-      resourcesTitle: 'Research',
+      tagline: 'A screening helper for earlier detection of diabetic eye disease.',
+      navigationTitle: 'Menu',
       languageTitle: 'Language',
+      themeTitle: 'Display',
       backToTop: 'Back to top',
-      copyright: '© 2026 MildSight Research Prototype · Institut Teknologi Sepuluh Nopember (ITS).',
-      institutionNote: 'For educational, research, and screening-support demonstration purposes.',
+      copyright: '© 2026 MildSight. All rights reserved.',
+      institutionNote: 'For education, research and screening support.',
+      institution: 'Institut Teknologi Sepuluh Nopember (ITS)',
     },
     tryIt: {
-      pageTitle: 'Retinal Screening Tool',
-      pageSubtitle:
-        'Upload a color fundus photograph or choose a sample case to preview MildSight’s explainable grading workflow.',
-      backToHome: 'Back to overview',
+      pageTitle: 'Retinal screening',
+      pageSubtitle: 'Upload a retinal photo or choose a sample to see how MildSight works.',
+      backToHome: 'Back to home',
       steps: {
         upload: 'Upload',
-        analyzing: 'Analyzing',
+        analyzing: 'Reviewing',
         result: 'Result',
       },
       upload: {
-        dropIdleTitle: 'Drag and drop a fundus image here',
-        dropHoverTitle: 'Release to load fundus image',
-        dropSub: 'or select a file from your device',
-        browseButton: 'Browse file',
-        formatsNote: 'Accepted formats: JPG, PNG · Maximum size 10 MB',
-        errorInvalidType: 'Unsupported file format. Please upload a JPG or PNG retinal fundus image.',
-        errorTooLarge: 'File is larger than 10 MB. Please choose a smaller JPG or PNG image.',
-        errorApi: 'The analysis server returned an error. Please try again or use a different image.',
-        errorApiDown: 'The analysis server is not reachable. Start the backend (see backend/README.md) and try again.',
-        readyTitle: 'Image ready for screening',
-        changeFile: 'Change image',
-        startAnalysis: 'Start screening analysis',
-        samplesTitle: 'Or use a sample fundus image',
-        samplesSubtitle: 'Select one of three illustrative images (not verified patient data) to run the model live',
-        useSampleAction: 'Analyze sample',
-        privacyTitle: 'Session-only local processing',
+        dropIdleTitle: 'Drag a retinal photo here',
+        dropHoverTitle: 'Release to add the photo',
+        dropSub: 'or choose a file from your device',
+        browseButton: 'Choose photo',
+        formatsNote: 'JPG or PNG, up to 10 MB',
+        errorInvalidType: 'This file type is not supported. Please upload a JPG or PNG retinal photo.',
+        errorTooLarge: 'This file is larger than 10 MB. Please choose a smaller photo.',
+        errorNotRetina:
+          'This image does not appear to be a retinal eye photo. Please upload a clear color retinal fundus photograph.',
+        errorApi: 'Something went wrong while reviewing the photo. Please try again or use a different photo.',
+        errorApiDown: 'The review service is not available right now. Please make sure it is running and try again.',
+        readyTitle: 'Photo ready',
+        changeFile: 'Change photo',
+        startAnalysis: 'Start review',
+        samplesTitle: 'Or try a sample photo',
+        samplesSubtitle: 'Three illustrative photos, not real patient data.',
+        useSampleAction: 'Review this sample',
+        privacyTitle: 'Your photo stays private',
         privacyBody:
-          'Uploaded fundus images remain in your local browser session for preview and are not permanently stored. Please ensure images contain no personal patient identifiers.',
+          'Photos are reviewed on the spot and are not saved. Please make sure the photo does not contain patient identity.',
       },
       analyzing: {
-        title: 'Analyzing retinal fundus image',
-        subtitle: 'Running preprocessing, attention mapping, and multitask DR classification',
+        title: 'Reviewing the photo',
+        subtitle: 'This usually takes a few seconds.',
         steps: {
-          preprocessing: 'Preprocessing',
-          features: 'Extracting features',
-          graph: 'Building graph',
-          grading: 'Grading',
+          preprocessing: 'Preparing the photo',
+          features: 'Looking at details',
+          graph: 'Comparing areas',
+          grading: 'Estimating the level',
         },
         stepSubtitles: {
-          preprocessing: 'Auto-crop, square padding & 384 px RGB',
-          features: 'VGG19 multi-resolution feature maps',
-          graph: 'MS-CLA attention & GCN lesion topology',
-          grading: '5-level ICDR grade + Mild binary head',
+          preprocessing: 'Tidying the photo for review',
+          features: 'Studying the fine details of the retina',
+          graph: 'Checking how different areas relate',
+          grading: 'Preparing the result and the suggested next step',
         },
       },
       result: {
         viewerTabs: {
-          original: 'Original',
-          preprocessed: 'Preprocessed',
-          gradcam: 'Grad-CAM',
-          mscla: 'MS-CLA attention',
-          graph: 'Graph structure',
+          original: 'Original photo',
+          preprocessed: 'Prepared photo',
+          gradcam: 'Areas of attention',
+          mscla: 'Fine details',
+          graph: 'Area map',
         },
         viewerCaptions: {
-          original:
-            'Unmodified color retinal fundus photograph inside the standardized circular viewing frame.',
-          preprocessed:
-            'The exact model input: black borders cropped, padded to a square, resized to 384 × 384 RGB. No contrast enhancement is applied.',
-          gradcam:
-            'Grad-CAM on the last VGG19 block (12 × 12 grid) for the predicted class. It shows where the model’s score is most sensitive, not verified lesion locations.',
-          mscla:
-            'Magnitude of the MS-CLA output features (24 × 24 grid). It reflects where the attention module responds strongly; it is not a lesion segmentation.',
-          graph:
-            'The real 576-node graph, showing the 14 nodes with the largest GCN feature magnitude. Edges are kNN-8 cosine similarity in feature space, so they can connect distant regions.',
+          original: 'Your photo, exactly as uploaded.',
+          preprocessed: 'The photo after automatic tidying. This is what the system looked at.',
+          gradcam: 'Warmer colors mark the areas that influenced the result the most. This shows what the system looked at, not a confirmed finding.',
+          mscla: 'Shows where the system noticed fine details. It is not an outline of findings.',
+          graph: 'Dots are the areas that stood out the most, and lines connect areas that look alike.',
         },
-        opacityLabel: 'Overlay opacity',
-        graphLegendNodes: 'Top graph nodes (feature magnitude)',
-        graphLegendEdges: 'kNN-8 feature-similarity edges',
-        graphHoverHint: 'Hover or tap a node to see its relative feature magnitude',
-        predictedGradeLabel: 'Predicted DR Grade',
-        confidenceLabel: 'Softmax probability (not calibrated)',
-        classBreakdownTitle: 'Confidence across 5 DR grades',
-        binaryCardTitle: 'Mild vs Non-Mild Indicator',
-        binaryMildDetected: 'Mild NPDR Flagged',
-        binaryNonMild: 'Non-Mild Pattern',
+        opacityLabel: 'Highlight strength',
+        summaryTitle: 'Summary',
+        summaryGradeLine: 'Estimated level',
+        summaryMildLine: 'Mild stage alert',
+        summaryYes: 'Yes',
+        summaryNo: 'No',
+        agreementLabel: 'Agreement between both assessments',
+        agreementHigh: 'Consistent',
+        agreementReview: 'Please review carefully',
+        severityTitle: 'Severity level',
+        binaryResultLabel: 'Alert result',
+        binaryNotMildLabel: 'Not mild stage',
+        binaryMildLabel: 'Mild stage',
+        imageSectionTitle: 'Image analysis',
+        imageSectionSubtitle: 'Each image below is the original output of its stage, shown exactly as produced. Nothing is edited on this website.',
+        enlargeHint: 'Tap an image to enlarge',
+        closeImage: 'Close',
+        legendLow: 'Low',
+        legendHigh: 'High',
+        graphLegendNodes: 'Areas that stood out',
+        graphLegendEdges: 'Areas that look alike',
+        graphHoverHint: 'Hover over or tap a dot to see its level of attention',
+        graphNodeLabel: 'Area',
+        graphNodeAttention: 'Attention',
+        predictedGradeLabel: 'Estimated level',
+        confidenceLabel: 'System confidence',
+        classBreakdownTitle: 'How confident the system is for each level',
+        binaryCardTitle: 'Mild stage alert',
+        binaryMildDetected: 'Possible mild stage',
+        binaryNonMild: 'No mild stage alert',
         binaryMildExplain:
-          'The Mild score is at or above the selected operating point. This is a screening flag, not a diagnosis, and false alarms are expected.',
+          'The mild stage score is above the chosen sensitivity. This is an alert for review, not a diagnosis, and some alerts will turn out to be unnecessary.',
         binaryNonMildExplain:
-          'The Mild score is below the selected operating point. A lower score does not rule out Mild NPDR; some Mild cases are missed at every operating point.',
-        binaryScoreLabel: 'Mild score (mean of 5-class Mild probability and binary head)',
-        recommendationTitle: 'Clinical Screening Guidance',
+          'The mild stage score is below the chosen sensitivity. A low score does not rule out the mild stage, because some mild cases can be missed.',
+        binaryScoreLabel: 'Mild stage score',
+        recommendationTitle: 'Suggested next step',
         downloadPdf: 'Download report (PDF)',
-        downloadingPdf: 'Generating PDF...',
-        analyzeAnother: 'Analyze another image',
-        sourceFileLabel: 'Input source',
-        sampleTag: 'Sample case',
-        uploadedTag: 'Uploaded image',
-        operatingTitle: 'Operating point',
-        operatingHelp: 'Choose how sensitive the Mild flag should be. Higher sensitivity catches more Mild cases but raises false alarms.',
-        operatingRecall: 'Mild recall',
-        operatingPrecision: 'Mild precision',
-        operatingSource: 'Estimated from APTOS 2019 5-fold out-of-fold predictions (nested threshold). The web model is a re-trained fold 0, so values can shift.',
-        mildScoreValue: 'Mild score',
-        warnLowRes: 'The image is small (shorter side under 256 px). Predictions on low-resolution images are less reliable.',
-        warnNoRetina: 'No clear retinal area was detected. This may not be a color fundus photograph, and the output should be ignored.',
-        limitationsTitle: 'Limitations of this model',
-        limitationsBody: 'Trained on APTOS 2019 only. On other cameras and datasets (DDR, IDRiD, Messidor-2) performance dropped clearly in our cross-domain tests. Not clinically validated. Grad-CAM, MS-CLA, and graph views explain the model, not the disease.',
-        camClassNote: 'Grad-CAM class',
+        downloadingPdf: 'Preparing report...',
+        analyzeAnother: 'Review another photo',
+        retakePhoto: 'Retake photo',
+        sourceFileLabel: 'Photo',
+        sampleTag: 'Sample photo',
+        uploadedTag: 'Uploaded photo',
+        operatingTitle: 'Alert sensitivity',
+        operatingHelp:
+          'Choose how strict the early-stage alert should be. Higher sensitivity catches more mild cases, while lower sensitivity reduces extra double-checks on healthy eyes.',
+        operatingRecall: 'Chance of catching mild signs',
+        operatingPrecision: 'Accuracy of alerts',
+        operatingSource:
+          'Based on earlier test photos. Actual results may vary slightly depending on your camera.',
+        operatingOptions: {
+          argmax: {
+            label: 'Balanced',
+            note: 'Best for routine screening. Fewer false alarms on healthy eyes, though about 3 in 10 very subtle mild signs may not trigger an alert.',
+          },
+          sens85: {
+            label: 'Sensitive',
+            note: 'Best when you want extra caution so early signs are rarely missed. More photos will be flagged for a closer look, and roughly half may turn out normal upon exam.',
+          },
+          sens90: {
+            label: 'Very sensitive',
+            note: 'Most cautious setting to catch as many early signs as possible. Recommends the most follow-up checks so subtle changes are least likely to be overlooked.',
+          },
+        },
+        mildScoreValue: 'Mild stage score',
+        warnLowRes: 'This photo is small, so the result may be less reliable. A larger photo is recommended.',
+        warnNoRetina: 'A clear retina was not found. This may not be a retinal photo, so please do not rely on this result.',
+        limitationsTitle: 'Good to know',
+        limitationsBody:
+          'MildSight was developed with one collection of photos. Results on other cameras or in other conditions can differ, and it has not been validated clinically. The highlighted areas explain what the system looked at and do not confirm a finding.',
+        camClassNote: 'Highlighted for',
+        perfTitle: 'Performance metrics',
+        perfPreprocessing: 'Photo preparation',
+        perfFeatures: 'Detail extraction',
+        perfGraphBuild: 'Area mapping',
+        perfGnnForward: 'Pattern analysis',
+        perfGradcam: 'Attention map',
+        perfVisualization: 'Image rendering',
+        perfTotal: 'Total time',
       },
     },
     pdf: {
-      title: 'MildSight — Diabetic Retinopathy Screening Summary',
-      subtitle: 'Explainable AI Screening Support Report (Non-Diagnostic)',
-      generatedAt: 'Generated',
-      caseSource: 'Image Source',
-      predictedGrade: 'Predicted DR Severity Grade',
-      binaryHead: 'Mild vs Non-Mild Multitask Branch',
-      classDistribution: '5-Class Confidence Distribution',
-      visualEvidence: 'Retinal Visual Evidence',
-      originalLabel: 'Original Fundus',
-      gradcamLabel: 'Grad-CAM Heatmap Overlay',
-      recommendationHeading: 'Recommended Follow-Up',
-      disclaimerHeading: 'IMPORTANT MEDICAL DISCLAIMER',
-      footerNote:
-        'MildSight Research Prototype · Institut Teknologi Sepuluh Nopember (ITS) · Screening Support Only',
+      title: 'MildSight: Diabetic Retinopathy Screening Summary',
+      subtitle: 'Screening support report (not a diagnosis)',
+      generatedAt: 'Date',
+      caseSource: 'Photo',
+      predictedGrade: 'Estimated level',
+      binaryHead: 'Mild stage alert',
+      classDistribution: 'System confidence for each level',
+      visualEvidence: 'Retinal photo',
+      originalLabel: 'Original photo',
+      gradcamLabel: 'Areas of attention',
+      recommendationHeading: 'Suggested next step',
+      disclaimerHeading: 'IMPORTANT NOTICE',
+      footerNote: 'MildSight. Screening support only.',
     },
   },
   id: {
     meta: {
       productName: 'MildSight',
-      tagline: 'Deteksi retinopati diabetik ringan lebih dini.',
+      tagline: 'Kenali penyakit mata diabetes lebih dini.',
+      description:
+        'MildSight membantu dokter membaca foto retina dan mengenali tanda awal penyakit mata akibat diabetes lebih cepat, agar pasien bisa dirujuk ke dokter mata tepat waktu. Unggah foto dan dapatkan hasil yang jelas dalam hitungan detik.',
     },
     nav: {
       home: 'Beranda',
       howItWorks: 'Cara kerja',
-      technology: 'Teknologi',
-      research: 'Riset',
-      tryIt: 'Coba alat',
+      why: 'Mengapa MildSight',
       cta: 'Coba sekarang',
-      openMenu: 'Buka menu navigasi',
-      closeMenu: 'Tutup menu navigasi',
+      openMenu: 'Buka menu',
+      closeMenu: 'Tutup menu',
+      switchToDark: 'Ganti ke mode gelap',
+      switchToLight: 'Ganti ke mode terang',
+      themeLabel: 'Mode tampilan',
     },
     disclaimer: {
-      label: 'Pemberitahuan Skrining Klinis',
-      short:
-        'Alat ini mendukung skrining dan bukan merupakan diagnosis medis. Konsultasikan dengan dokter spesialis mata.',
-      full: 'MildSight adalah prototipe pendukung skrining berbasis AI yang dikembangkan untuk riset dan bantuan triase klinis. Alat ini tidak memberikan diagnosis medis. Selalu konsultasikan dengan dokter spesialis mata untuk evaluasi dan penanganan pasti.',
+      label: 'Perlu diketahui',
+      short: 'Alat ini membantu skrining dan bukan diagnosis medis. Silakan konsultasikan dengan dokter spesialis mata.',
+      full: 'MildSight adalah alat bantu skrining. Alat ini tidak memberikan diagnosis medis. Setiap hasil harus ditinjau oleh dokter spesialis mata sebelum keputusan klinis diambil.',
     },
     grades: {
       0: {
-        name: 'Tidak Ada DR',
-        shortName: 'Tidak DR',
-        description: 'Tidak ditemukan tanda retinopati diabetik yang tampak.',
+        name: 'Tanpa retinopati',
+        shortName: 'Tidak ada',
+        description: 'Pada foto ini, sistem memperkirakan tidak ada tanda retinopati diabetik.',
         recommendation:
-          'Tidak ada lesi retina yang mengarah pada retinopati diabetik yang terdeteksi. Pertahankan pemeriksaan mata rutin tahunan serta pemantauan gula darah berkala sesuai anjuran dokter.',
+          'Tidak ada tanda yang disorot pada foto ini. Lanjutkan pemeriksaan mata rutin setiap tahun dan pemeriksaan gula darah berkala sesuai anjuran dokter yang merawat.',
         urgency: 'Kontrol rutin tahunan',
       },
       1: {
-        name: 'NPDR Ringan',
+        name: 'Retinopati ringan',
         shortName: 'Ringan',
-        description: 'Mikroaneurisma halus terdeteksi pada mikrovaskular retina.',
+        description: 'Sistem memperkirakan kemungkinan perubahan awal tahap ringan pada foto ini.',
         recommendation:
-          'Tanda mikrovaskular awal yang konsisten dengan Retinopati Diabetik Non-Proliferatif Ringan (Mild NPDR) terdeteksi. Jadwalkan pemeriksaan komprehensif dengan dokter spesialis mata dalam 6 hingga 12 bulan serta evaluasi kendali gula darah dan tekanan darah.',
-        urgency: 'Disarankan evaluasi dokter mata',
+          'Kemungkinan perubahan awal disorot. Jadwalkan pemeriksaan mata lengkap dengan dokter spesialis mata dalam 6 sampai 12 bulan, dan tinjau target gula darah serta tekanan darah bersama tim perawatan.',
+        urgency: 'Disarankan ke dokter mata',
       },
       2: {
-        name: 'NPDR Sedang',
+        name: 'Retinopati sedang',
         shortName: 'Sedang',
-        description: 'Beberapa mikroaneurisma dan perdarahan retina terdeteksi.',
+        description: 'Sistem memperkirakan kemungkinan tahap sedang pada foto ini. Mohon konfirmasi dengan dokter spesialis.',
         recommendation:
-          'Temuan mengarah pada Retinopati Diabetik Non-Proliferatif Sedang. Rencanakan konsultasi dokter spesialis mata dalam 3 hingga 6 bulan untuk penilaian klinis dan pemantauan edema makula.',
-        urgency: 'Evaluasi klinis segera dijadwalkan',
+          'Hasil menunjukkan kemungkinan tahap sedang. Jadwalkan konsultasi dengan dokter spesialis mata dalam 3 sampai 6 bulan untuk konfirmasi dan pemantauan.',
+        urgency: 'Segera periksakan',
       },
       3: {
-        name: 'NPDR Berat',
+        name: 'Retinopati berat',
         shortName: 'Berat',
-        description: 'Perdarahan intraretina luas dan perubahan pembuluh darah terdeteksi.',
+        description: 'Sistem memperkirakan kemungkinan tahap berat pada foto ini. Perlu ditinjau dokter spesialis.',
         recommendation:
-          'Fitur retina berisiko tinggi yang konsisten dengan NPDR Berat terdeteksi. Segera lakukan rujukan ke dokter spesialis mata atau subspesialis retina dalam 2 hingga 4 minggu untuk menilai risiko progresivitas.',
-        urgency: 'Rujukan dokter mata segera',
+          'Hasil menunjukkan kemungkinan tahap berat. Mohon rujuk ke dokter spesialis mata dalam 2 sampai 4 minggu.',
+        urgency: 'Rujukan mendesak',
       },
       4: {
-        name: 'DR Proliferatif',
-        shortName: 'Proliferatif',
-        description: 'Tanda neovaskularisasi atau kerusakan retina lanjut terdeteksi.',
+        name: 'Retinopati lanjut',
+        shortName: 'Lanjut',
+        description: 'Sistem memperkirakan kemungkinan tahap lanjut pada foto ini. Perlu segera ditinjau dokter spesialis.',
         recommendation:
-          'Temuan kritis yang berpotensi mengancam penglihatan dan mengarah pada Retinopati Diabetik Proliferatif terdeteksi. Segera jadwalkan evaluasi dokter spesialis mata tanpa penundaan untuk penanganan klinis yang sesuai.',
-        urgency: 'Rujukan spesialis segera',
+          'Hasil menunjukkan kemungkinan tahap lanjut yang dapat mengancam penglihatan. Mohon segera atur pemeriksaan oleh dokter spesialis mata.',
+        urgency: 'Rujukan darurat',
       },
     },
     hero: {
-      kicker: 'Skrining Retina Berbasis AI · Fokus NPDR Ringan',
-      headline: 'Deteksi retinopati diabetik ringan lebih dini.',
+      headline: 'Kenali penyakit mata diabetes lebih dini.',
       subheadline:
-        'Alat skrining retina yang dapat dijelaskan untuk menyoroti mikroaneurisma halus pada NPDR Ringan—membantu layanan primer dan tim skrining memprioritaskan rujukan dokter mata tepat waktu.',
+        'MildSight membantu tim Anda membaca foto retina dengan lebih percaya diri, agar pasien dengan tanda awal sampai ke dokter mata tepat waktu.',
       ctaPrimary: 'Coba sekarang',
-      ctaSecondary: 'Lihat cara kerjanya',
-      mockupTitle: 'Pratinjau Skrining · Area Makula',
-      mockupConfidence: 'Pratinjau ilustrasi',
-      mockupOverlayOn: 'Overlay Grad-CAM aktif',
-      mockupOverlayOff: 'Citra fundus asli',
-      mockupMildFlagLabel: 'Cabang Ringan vs Non-Ringan',
-      mockupMildFlagValue: 'Contoh tata letak saja',
-      mockupRegionNote: 'Contoh Grad-CAM dari model · bukan diagnosis',
-      trustNote: 'Pendukung skrining saja · Bukan diagnosis medis · Riset ITS Surabaya',
-    },
-    problem: {
-      sectionLabel: 'Tantangan Klinis',
-      heading: 'Mengapa skrining dini penting sebelum gangguan penglihatan muncul',
-      stats: [
+      ctaSecondary: 'Lihat cara kerja',
+      slideHint: 'Ketuk gambar untuk melihat tampilan MildSight',
+      slides: [
+        { alt: 'Foto retina pasien', caption: '' },
         {
-          value: '537 Jt+',
-          label: 'Orang dewasa hidup dengan diabetes di dunia',
-          detail: 'Estimasi ilustrasi IDF global; terus meningkat signifikan di Asia Tenggara.',
-        },
-        {
-          value: '~1 dari 3',
-          label: 'Mengalami retinopati diabetik',
-          detail: 'Banyak penderita tidak merasakan gejala pada tahap awal tanpa pemeriksaan fundus.',
-        },
-        {
-          value: '>90%',
-          label: 'Kebutaan berat dapat dicegah',
-          detail: 'Deteksi dini dan tindak lanjut dokter mata secara drastis menurunkan risiko kebutaan.',
+          alt: 'Foto retina yang sama dengan area yang disorot',
+          caption: 'MildSight menyorot area retina yang perlu diperhatikan lebih saksama.',
         },
       ],
-      mildInsightTitle: 'Mengapa NPDR Ringan menjadi tahap tersulit untuk dideteksi',
-      mildInsightBody:
-        'Retinopati diabetik non-proliferatif ringan sering kali hanya menampilkan beberapa titik mikroaneurisma yang sangat kecil—terkadang hanya beberapa piksel pada foto fundus standar—sehingga mudah terlewat saat skrining bervolume tinggi.',
+    },
+    why: {
+      heading: 'Mengapa klinik memilih MildSight',
+      subheading:
+        'Dibuat untuk klinik dan tim skrining yang sibuk dan membutuhkan pendapat kedua yang cepat, jelas, dan dapat diandalkan.',
+      items: [
+        {
+          title: 'Tanda awal lebih cepat terlihat',
+          description:
+            'Perubahan awal sangat kecil dan mudah terlewat di hari yang padat. MildSight dirancang untuk memberi perhatian khusus pada tahap ini.',
+        },
+        {
+          title: 'Hasil dalam hitungan detik',
+          description: 'Unggah foto retina dan lihat hasil yang jelas dalam sekejap, tanpa pengaturan rumit dan tanpa pelatihan khusus.',
+        },
+        {
+          title: 'Terlihat apa yang diperhatikan',
+          description:
+            'Setiap hasil disertai foto dengan area yang disorot, sehingga Anda bisa menilai sendiri apakah sistem melihat bagian yang tepat.',
+        },
+        {
+          title: 'Siap dibagikan',
+          description: 'Unduh laporan satu halaman yang rapi untuk dilampirkan pada rekam medis atau surat rujukan.',
+        },
+        {
+          title: 'Privasi terjaga',
+          description: 'Foto diperiksa saat itu juga dan tidak disimpan.',
+        },
+      ],
+      highlightTitle: 'Tahap ringan adalah yang paling mudah terlewat',
+      highlightBody:
+        'Pada tahap awal, perubahan bisa berupa beberapa bintik yang sangat kecil. Mengenalinya lebih cepat memberi pasien lebih banyak waktu untuk melindungi penglihatannya.',
     },
     howItWorks: {
-      sectionLabel: 'Alur Skrining',
-      heading: 'Cara kerja dalam empat langkah jelas',
-      subheading:
-        'Dirancang agar mudah menyatu dalam alur skrining retina dengan bukti visual yang transparan di setiap tahap.',
+      heading: 'Empat langkah mudah',
+      subheading: 'Dari foto sampai hasil hanya dalam beberapa saat.',
       steps: [
         {
           number: '01',
-          title: 'Unggah citra fundus',
-          description:
-            'Unggah foto fundus retina berwarna standar dalam format JPG atau PNG, atau pilih citra sampel.',
+          title: 'Unggah foto retina',
+          description: 'Tambahkan foto retina berwarna berformat JPG atau PNG, atau mulai dengan salah satu foto contoh.',
         },
         {
           number: '02',
-          title: 'Prapemrosesan cerdas',
-          description:
-            'Tepi hitam kamera dipotong, citra di-pad menjadi persegi lalu diubah ke RGB 384 × 384, persis seperti saat pelatihan.',
+          title: 'Disiapkan otomatis',
+          description: 'MildSight merapikan foto untuk Anda. Tidak ada yang perlu diatur.',
         },
         {
           number: '03',
-          title: 'Klasifikasi AI',
-          description:
-            'Arsitektur multitask VGG19 + MS-CLA + GCN memprediksi 5 tingkat keparahan DR sekaligus penanda khusus NPDR Ringan.',
+          title: 'Ditinjau secara cerdas',
+          description: 'Sistem memperkirakan tingkat retinopati dan memberi peringatan tambahan untuk tahap ringan.',
         },
         {
           number: '04',
-          title: 'Hasil yang dapat dijelaskan',
-          description:
-            'Tinjau peta panas Grad-CAM, peta atensi MS-CLA, dan struktur graf lesi bersama ringkasan laporan PDF.',
-        },
-      ],
-    },
-    technology: {
-      sectionLabel: 'Arsitektur Model',
-      heading: 'Dirancang khusus untuk menangkap lesi kecil yang tersebar',
-      subheading:
-        'Alih-alih mengandalkan klasifikasi kotak hitam tunggal, MildSight menggabungkan prapemrosesan kontras, atensi lintas-lesi multi-skala, dan penalaran graf.',
-      interactiveHint: 'Pilih tahap mana saja di bawah untuk melihat perannya dalam alur skrining.',
-      stages: [
-        {
-          id: 'input',
-          step: '01',
-          title: 'Citra Fundus',
-          shortCaption: 'Foto retina berwarna asli dari kamera fundus.',
-          detail:
-            'Menerima citra fundus warna RGB 2D standar dengan variasi sudut pandang kamera dan pencahayaan.',
-        },
-        {
-          id: 'preprocess',
-          step: '02',
-          title: 'Prapemrosesan',
-          shortCaption: 'Auto-crop, pad persegi, RGB 384 × 384.',
-          detail:
-            'Menghilangkan tepi hitam kamera, mem-pad retina menjadi persegi, lalu mengubahnya ke RGB 384 × 384 dengan normalisasi ImageNet. Tidak ada peningkatan kontras, sehingga model melihat masukan yang sama seperti saat pelatihan.',
-          subItems: ['Auto-crop', 'Pad persegi', 'RGB 384 × 384'],
-        },
-        {
-          id: 'vgg19',
-          step: '03',
-          title: 'Backbone VGG19',
-          shortCaption: 'Mengekstraksi fitur tekstur retina dan pembuluh darah.',
-          detail:
-            'Encoder konvolusional VGG19 yang disetel ulang menghasilkan peta fitur multi-resolusi untuk menangkap titik halus maupun pola vaskular luas.',
-        },
-        {
-          id: 'mscla',
-          step: '04',
-          title: 'MS-CLA',
-          shortCaption: 'Multi-Scale Cross-Lesion Attention memfokuskan lesi mikro.',
-          detail:
-            'Multi-Scale Cross-Lesion Attention menimbang anomali lokal kecil terhadap konteks retina sekitar agar mikroaneurisma halus tidak tenggelam oleh jaringan normal.',
-        },
-        {
-          id: 'gcn',
-          step: '05',
-          title: 'GCN',
-          shortCaption: 'Graph Convolutional Network memodelkan relasi spasial lesi.',
-          detail:
-            'Merepresentasikan area retina menonjol sebagai simpul graf dan menyebarkan informasi spasial antar simpul untuk membedakan artefak dari lesi diabetik nyata.',
-        },
-      ],
-      outputsTitle: 'Keluaran Pembelajaran Multitask',
-      outputFiveClass: 'Klasifikasi 5 Tingkat DR',
-      outputFiveClassDesc:
-        'Mengelompokkan keparahan sesuai skala ICDR: Tidak DR, Ringan, Sedang, Berat, dan Proliferatif.',
-      outputBinary: 'Penanda Ringan vs Non-Ringan',
-      outputBinaryDesc:
-        'Cabang biner khusus untuk meningkatkan sensitivitas deteksi pada kasus NPDR Ringan yang sulit dikenali.',
-    },
-    explainability: {
-      sectionLabel: 'Transparansi Visual',
-      heading: 'Lihat apa yang diamati oleh AI.',
-      caption:
-        'Setiap hasil skrining memadukan prediksi tingkat keparahan dengan peta visual agar tenaga klinis dapat memverifikasi kesesuaian fokus AI terhadap temuan retina.',
-      cards: [
-        {
-          id: 'preprocessed',
-          title: 'Citra hasil prapemrosesan',
-          subtitle: 'Auto-crop · pad · 384 px RGB',
-          description:
-            'Meningkatkan kontras mikrovaskular dan menyetarakan pencahayaan kamera agar titik mikroaneurisma terlihat lebih tegas.',
-        },
-        {
-          id: 'gradcam',
-          title: 'Peta panas Grad-CAM',
-          subtitle: 'Aktivasi kelas spasial',
-          description:
-            'Menyoroti area retina yang memberikan kontribusi terbesar terhadap prediksi tingkat keparahan retinopati diabetik.',
-        },
-        {
-          id: 'mscla',
-          title: 'Peta atensi MS-CLA',
-          subtitle: 'Fokus lesi multi-skala',
-          description:
-            'Menampilkan bobot atensi lintas-lesi skala halus yang mengunci klaster mikroaneurisma di sekitar area makula.',
-        },
-      ],
-    },
-    performance: {
-      sectionLabel: 'Tolok Ukur Validasi',
-      heading: 'Diukur dengan fokus pada recall NPDR Ringan',
-      subheading:
-        'Akurasi keseluruhan saja dapat menutupi kasus tahap awal yang terlewat. MildSight memantau recall NPDR Ringan berdampingan dengan kesesuaian klasifikasi.',
-      datasetNote: 'OOF 5 fold APTOS 2019; uji lintas domain Messidor-2 dilaporkan terpisah.',
-      benchmarkNotice:
-        'Angka pratinjau tolok ukur ditampilkan untuk demonstrasi antarmuka; ganti dengan metrik publikasi akhir penelitian.',
-      chartTitle: 'Multitask MS-CLA + GCN dibanding Baseline VGG19',
-      chartSubtitle: 'Perbandingan skor evaluasi pada dataset tolok ukur (nilai pratinjau)',
-      legendOurs: 'MildSight (MS-CLA + GCN)',
-      legendBaseline: 'Baseline VGG19',
-      metrics: {
-        mildRecall: 'Recall NPDR Ringan',
-        accuracy: 'Akurasi',
-        auc: 'ROC-AUC',
-        qwk: 'Quadratic Weighted Kappa',
-      },
-      metricHints: {
-        mildRecall: 'Sensitivitas pada kasus Kelas 1',
-        accuracy: 'Akurasi keseluruhan 5 kelas',
-        auc: 'Macro AUC one-vs-rest',
-        qwk: 'Kesesuaian ordinal klinis',
-      },
-    },
-    teaser: {
-      sectionLabel: 'Alat Skrining Interaktif',
-      heading: 'Coba MildSight langsung di browser Anda',
-      subheading:
-        'Unggah foto fundus tanpa identitas pasien atau jelajahi citra sampel klinis untuk memeriksa prapemrosesan, peta panas Grad-CAM, atensi MS-CLA, dan struktur graf.',
-      dropTitle: 'Seret dan lepas citra fundus di sini untuk mulai skrining',
-      dropSub: 'Mendukung format JPG dan PNG hingga 10 MB · Diproses lokal untuk pratinjau',
-      browseBtn: 'Pilih berkas',
-      openToolBtn: 'Buka alat skrining',
-      privacyShort: 'Citra tidak disimpan secara permanen. Hanya untuk dukungan skrining.',
-    },
-    research: {
-      sectionLabel: 'Riset Akademik',
-      heading: 'Riset & Tim',
-      institution: 'Institut Teknologi Sepuluh Nopember (ITS)',
-      department: 'Departemen Teknik Informatika · Riset Pencitraan Medis Cerdas',
-      projectTitle:
-        'Deteksi Dini Retinopati Diabetik Ringan melalui Multi-Scale Cross-Lesion Attention dan Pembelajaran Multitask Graph Convolutional Network',
-      projectSummary:
-        'Dikembangkan sebagai inisiatif riset AI biomedis di ITS Surabaya untuk mengatasi ketimpangan kelas serta rendahnya visibilitas lesi halus pada skrining retinopati diabetik tahap awal.',
-      publicationMeta: 'Surabaya, Indonesia · Data: APTOS 2019 (pelatihan), DDR, IDRiD, Messidor-2 (lintas domain)',
-      teamHeading: 'Tim Peneliti',
-      members: [
-        {
-          initials: 'DR',
-          name: 'Peneliti Utama',
-          role: 'Peneliti & Pengembang Model',
-          affiliation: 'Institut Teknologi Sepuluh Nopember (ITS)',
-          focus: 'Prapemrosesan retina, atensi MS-CLA, pemodelan multitask GCN',
-        },
-        {
-          initials: 'S1',
-          name: 'Dosen Pembimbing I',
-          role: 'Pembimbing Utama Riset',
-          affiliation: 'Institut Teknologi Sepuluh Nopember (ITS)',
-          focus: 'Visi komputer, analisis citra medis, AI yang dapat dijelaskan',
-        },
-        {
-          initials: 'S2',
-          name: 'Dosen Pembimbing II',
-          role: 'Co-Pembimbing Riset',
-          affiliation: 'Institut Teknologi Sepuluh Nopember (ITS)',
-          focus: 'Arsitektur deep learning, metodologi validasi klinis',
-        },
-      ],
-    },
-    faq: {
-      sectionLabel: 'Pertanyaan Umum',
-      heading: 'Pertanyaan yang sering diajukan',
-      items: [
-        {
-          question: 'Apakah ini merupakan diagnosis medis?',
-          answer:
-            'Tidak. MildSight adalah alat pendukung skrining dan prototipe riset—bukan diagnosis medis. Setiap hasil, baik Tidak Ada DR maupun NPDR Berat, harus ditinjau dan dikonfirmasi oleh dokter spesialis mata sebelum mengambil keputusan klinis apa pun.',
-        },
-        {
-          question: 'Mengapa MildSight berfokus khusus pada NPDR Ringan?',
-          answer:
-            'NPDR Ringan adalah tahap awal retinopati diabetik yang tampak dan merupakan jendela terbaik untuk pencegahan dini. Karena sering hanya berupa beberapa titik mikroaneurisma sangat kecil, model standar kerap mengklasifikasikannya sebagai Tidak Ada DR. MildSight menambahkan atensi MS-CLA, jaringan konvolusi graf, serta cabang biner Ringan vs Non-Ringan untuk meningkatkan sensitivitas awal.',
-        },
-        {
-          question: 'Jenis citra retina apa yang paling sesuai untuk alat ini?',
-          answer:
-            'Foto fundus retina berwarna berbentuk melingkar standar yang diambil dengan kamera fundus meja maupun portabel dalam format JPG atau PNG memberikan hasil paling optimal. Citra buram, terlalu terang, atau bukan foto fundus dapat menurunkan keandalan.',
-        },
-        {
-          question: 'Bagaimana privasi citra saya dijaga saat mencoba alat ini?',
-          answer:
-            'Pada pratinjau skrining web ini, citra yang Anda unggah diproses langsung di sesi browser lokal dan tidak disimpan di basis data atau dibagikan ke pihak ketiga. Pastikan untuk menghapus informasi identitas pasien sebelum mengunggah citra medis.',
-        },
-        {
-          question: 'Apa arti visualisasi Grad-CAM, MS-CLA, dan Struktur Graf?',
-          answer:
-            'Grad-CAM menyoroti area luas yang memengaruhi prediksi keparahan, MS-CLA memfokuskan kandidat lesi mikro multi-skala seperti mikroaneurisma, sedangkan Struktur Graf memperlihatkan bagaimana Graph Convolutional Network menghubungkan area retina yang menonjol secara spasial.',
+          title: 'Hasil yang jelas',
+          description: 'Lihat area yang disorot, langkah lanjutan yang disarankan, lalu unduh laporannya.',
         },
       ],
     },
     finalCta: {
-      heading: 'Jelajahi skrining retina yang transparan dalam hitungan detik',
-      subheading:
-        'Uji MildSight menggunakan citra sampel klinis atau foto fundus tanpa identitas pasien milik Anda.',
+      heading: 'Lihat MildSight bekerja',
+      subheading: 'Coba dengan foto contoh atau foto retina Anda sendiri yang sudah tanpa identitas pasien.',
       button: 'Coba sekarang',
     },
     footer: {
-      tagline:
-        'Pendukung skrining berbasis AI yang dapat dijelaskan untuk deteksi retinopati diabetik ringan lebih dini.',
-      navigationTitle: 'Navigasi',
-      resourcesTitle: 'Riset',
+      tagline: 'Alat bantu skrining untuk mengenali penyakit mata diabetes lebih dini.',
+      navigationTitle: 'Menu',
       languageTitle: 'Bahasa',
+      themeTitle: 'Tampilan',
       backToTop: 'Kembali ke atas',
-      copyright: '© 2026 Prototipe Riset MildSight · Institut Teknologi Sepuluh Nopember (ITS).',
-      institutionNote: 'Ditujukan untuk keperluan edukasi, riset, dan demonstrasi pendukung skrining.',
+      copyright: '© 2026 MildSight. Hak cipta dilindungi.',
+      institutionNote: 'Untuk pendidikan, penelitian, dan bantuan skrining.',
+      institution: 'Institut Teknologi Sepuluh Nopember (ITS)',
     },
     tryIt: {
-      pageTitle: 'Alat Skrining Retina',
-      pageSubtitle:
-        'Unggah foto fundus berwarna atau pilih citra sampel untuk melihat alur klasifikasi dan visualisasi MildSight.',
+      pageTitle: 'Skrining retina',
+      pageSubtitle: 'Unggah foto retina atau pilih foto contoh untuk melihat cara kerja MildSight.',
       backToHome: 'Kembali ke beranda',
       steps: {
         upload: 'Unggah',
-        analyzing: 'Menganalisis',
+        analyzing: 'Ditinjau',
         result: 'Hasil',
       },
       upload: {
-        dropIdleTitle: 'Seret dan lepas citra fundus di sini',
-        dropHoverTitle: 'Lepaskan untuk memuat citra fundus',
+        dropIdleTitle: 'Tarik foto retina ke sini',
+        dropHoverTitle: 'Lepas untuk menambahkan foto',
         dropSub: 'atau pilih berkas dari perangkat Anda',
-        browseButton: 'Pilih berkas',
-        formatsNote: 'Format didukung: JPG, PNG · Ukuran maksimal 10 MB',
-        errorInvalidType:
-          'Format berkas tidak didukung. Mohon unggah citra fundus retina berformat JPG atau PNG.',
-        errorTooLarge: 'Ukuran berkas melebihi 10 MB. Mohon pilih citra JPG atau PNG yang lebih kecil.',
-        errorApi: 'Server analisis mengembalikan kesalahan. Coba lagi atau gunakan gambar lain.',
-        errorApiDown: 'Server analisis tidak dapat dijangkau. Jalankan backend (lihat backend/README.md) lalu coba lagi.',
-        readyTitle: 'Citra siap untuk skrining',
-        changeFile: 'Ganti citra',
-        startAnalysis: 'Mulai analisis skrining',
-        samplesTitle: 'Atau gunakan citra fundus sampel',
-        samplesSubtitle: 'Pilih salah satu dari tiga citra ilustrasi (bukan data pasien terverifikasi) untuk menjalankan model secara langsung',
-        useSampleAction: 'Analisis sampel',
-        privacyTitle: 'Pemrosesan lokal khusus sesi ini',
+        browseButton: 'Pilih foto',
+        formatsNote: 'JPG atau PNG, maksimal 10 MB',
+        errorInvalidType: 'Jenis berkas ini tidak didukung. Silakan unggah foto retina berformat JPG atau PNG.',
+        errorTooLarge: 'Ukuran berkas lebih dari 10 MB. Silakan pilih foto yang lebih kecil.',
+        errorNotRetina:
+          'Gambar ini tampaknya bukan foto retina mata. Silakan unggah foto fundus retina berwarna yang jelas.',
+        errorApi: 'Terjadi kendala saat meninjau foto. Silakan coba lagi atau gunakan foto lain.',
+        errorApiDown: 'Layanan peninjauan sedang tidak tersedia. Pastikan layanan sudah berjalan, lalu coba lagi.',
+        readyTitle: 'Foto siap',
+        changeFile: 'Ganti foto',
+        startAnalysis: 'Mulai tinjau',
+        samplesTitle: 'Atau coba foto contoh',
+        samplesSubtitle: 'Tiga foto ilustrasi, bukan data pasien sungguhan.',
+        useSampleAction: 'Tinjau contoh ini',
+        privacyTitle: 'Foto Anda tetap privat',
         privacyBody:
-          'Citra fundus yang diunggah hanya diproses dalam sesi browser Anda untuk pratinjau dan tidak disimpan secara permanen. Pastikan citra tidak memuat identitas pribadi pasien.',
+          'Foto ditinjau saat itu juga dan tidak disimpan. Pastikan foto tidak memuat identitas pasien.',
       },
       analyzing: {
-        title: 'Menganalisis citra fundus retina',
-        subtitle: 'Menjalankan prapemrosesan, pemetaan atensi, dan klasifikasi multitask DR',
+        title: 'Sedang meninjau foto',
+        subtitle: 'Biasanya hanya butuh beberapa detik.',
         steps: {
-          preprocessing: 'Prapemrosesan',
-          features: 'Ekstraksi fitur',
-          graph: 'Membangun graf',
-          grading: 'Klasifikasi',
+          preprocessing: 'Menyiapkan foto',
+          features: 'Mengamati detail',
+          graph: 'Membandingkan area',
+          grading: 'Memperkirakan tingkat',
         },
         stepSubtitles: {
-          preprocessing: 'Auto-crop, pad persegi & RGB 384 px',
-          features: 'Peta fitur multi-resolusi VGG19',
-          graph: 'Atensi MS-CLA & topologi lesi GCN',
-          grading: 'Klasifikasi 5 tingkat ICDR + cabang biner Ringan',
+          preprocessing: 'Merapikan foto untuk ditinjau',
+          features: 'Mempelajari detail halus pada retina',
+          graph: 'Memeriksa hubungan antar area',
+          grading: 'Menyiapkan hasil dan langkah lanjutan yang disarankan',
         },
       },
       result: {
         viewerTabs: {
-          original: 'Asli',
-          preprocessed: 'Prapemrosesan',
-          gradcam: 'Grad-CAM',
-          mscla: 'Atensi MS-CLA',
-          graph: 'Struktur graf',
+          original: 'Foto asli',
+          preprocessed: 'Foto yang disiapkan',
+          gradcam: 'Area perhatian',
+          mscla: 'Detail halus',
+          graph: 'Peta area',
         },
         viewerCaptions: {
-          original:
-            'Foto fundus retina berwarna asli dalam bingkai pengamatan melingkar terstandar.',
-          preprocessed:
-            'Masukan persis model: tepi hitam dipotong, di-pad menjadi persegi, diubah ke RGB 384 × 384. Tidak ada peningkatan kontras.',
-          gradcam:
-            'Grad-CAM pada blok terakhir VGG19 (grid 12 × 12) untuk kelas prediksi. Peta ini menunjukkan area yang paling memengaruhi skor model, bukan lokasi lesi yang terverifikasi.',
-          mscla:
-            'Besaran fitur keluaran MS-CLA (grid 24 × 24). Peta ini menunjukkan area yang direspons kuat oleh modul atensi, bukan segmentasi lesi.',
-          graph:
-            'Graf sebenarnya dengan 576 node; ditampilkan 14 node dengan besaran fitur GCN terbesar. Sisi adalah kemiripan kosinus kNN-8 di ruang fitur, sehingga dapat menghubungkan area yang berjauhan.',
+          original: 'Foto Anda, persis seperti yang diunggah.',
+          preprocessed: 'Foto setelah dirapikan otomatis. Inilah yang dilihat oleh sistem.',
+          gradcam: 'Warna yang lebih hangat menandai area yang paling memengaruhi hasil. Ini menunjukkan apa yang diperhatikan sistem, bukan temuan yang sudah dipastikan.',
+          mscla: 'Menunjukkan bagian yang menarik perhatian sistem karena detail halusnya. Ini bukan garis batas temuan.',
+          graph: 'Titik adalah area yang paling menonjol, dan garis menghubungkan area yang tampak mirip.',
         },
-        opacityLabel: 'Opasitas overlay',
-        graphLegendNodes: 'Node graf teratas (besaran fitur)',
-        graphLegendEdges: 'Sisi kemiripan fitur kNN-8',
-        graphHoverHint: 'Arahkan kursor atau ketuk node untuk melihat besaran fitur relatifnya',
-        predictedGradeLabel: 'Prediksi Tingkat DR',
-        confidenceLabel: 'Probabilitas softmax (belum dikalibrasi)',
-        classBreakdownTitle: 'Distribusi keyakinan 5 tingkat DR',
-        binaryCardTitle: 'Indikator Ringan vs Non-Ringan',
-        binaryMildDetected: 'NPDR Ringan Terdeteksi',
-        binaryNonMild: 'Pola Non-Ringan',
+        opacityLabel: 'Kekuatan sorotan',
+        summaryTitle: 'Kesimpulan',
+        summaryGradeLine: 'Perkiraan tingkat',
+        summaryMildLine: 'Peringatan tahap ringan',
+        summaryYes: 'Ya',
+        summaryNo: 'Tidak',
+        agreementLabel: 'Kesesuaian kedua penilaian',
+        agreementHigh: 'Sejalan',
+        agreementReview: 'Mohon ditinjau saksama',
+        severityTitle: 'Tingkat keparahan',
+        binaryResultLabel: 'Hasil peringatan',
+        binaryNotMildLabel: 'Bukan tahap ringan',
+        binaryMildLabel: 'Tahap ringan',
+        imageSectionTitle: 'Analisis gambar',
+        imageSectionSubtitle: 'Setiap gambar di bawah adalah keluaran asli dari tahapnya, ditampilkan apa adanya. Tidak ada yang diedit di website ini.',
+        enlargeHint: 'Ketuk gambar untuk memperbesar',
+        closeImage: 'Tutup',
+        legendLow: 'Rendah',
+        legendHigh: 'Tinggi',
+        graphLegendNodes: 'Area yang menonjol',
+        graphLegendEdges: 'Area yang tampak mirip',
+        graphHoverHint: 'Arahkan atau ketuk sebuah titik untuk melihat tingkat perhatiannya',
+        graphNodeLabel: 'Area',
+        graphNodeAttention: 'Perhatian',
+        predictedGradeLabel: 'Perkiraan tingkat',
+        confidenceLabel: 'Keyakinan sistem',
+        classBreakdownTitle: 'Keyakinan sistem untuk setiap tingkat',
+        binaryCardTitle: 'Peringatan tahap ringan',
+        binaryMildDetected: 'Kemungkinan tahap ringan',
+        binaryNonMild: 'Tidak ada peringatan tahap ringan',
         binaryMildExplain:
-          'Skor Ringan berada pada atau di atas titik operasi yang dipilih. Ini penanda skrining, bukan diagnosis, dan alarm palsu memang diharapkan.',
+          'Skor tahap ringan berada di atas kepekaan yang dipilih. Ini adalah peringatan untuk ditinjau, bukan diagnosis, dan sebagian peringatan bisa saja ternyata tidak perlu.',
         binaryNonMildExplain:
-          'Skor Ringan berada di bawah titik operasi yang dipilih. Skor rendah tidak menyingkirkan NPDR Ringan; sebagian kasus Ringan terlewat di setiap titik operasi.',
-        binaryScoreLabel: 'Skor Ringan (rata-rata probabilitas Ringan 5 kelas dan head biner)',
-        recommendationTitle: 'Panduan Tindak Lanjut Skrining',
+          'Skor tahap ringan berada di bawah kepekaan yang dipilih. Skor yang rendah tidak menyingkirkan tahap ringan, karena sebagian kasus ringan bisa terlewat.',
+        binaryScoreLabel: 'Skor tahap ringan',
+        recommendationTitle: 'Langkah lanjutan yang disarankan',
         downloadPdf: 'Unduh laporan (PDF)',
-        downloadingPdf: 'Membuat PDF...',
-        analyzeAnother: 'Analisis citra lain',
-        sourceFileLabel: 'Sumber citra',
-        sampleTag: 'Kasus sampel',
-        uploadedTag: 'Citra unggahan',
-        operatingTitle: 'Titik operasi',
-        operatingHelp: 'Pilih seberapa sensitif penanda Ringan. Sensitivitas lebih tinggi menangkap lebih banyak kasus Ringan tetapi menambah alarm palsu.',
-        operatingRecall: 'Recall Ringan',
-        operatingPrecision: 'Presisi Ringan',
-        operatingSource: 'Diestimasi dari prediksi out-of-fold 5 fold APTOS 2019 (ambang bersarang). Model web adalah fold 0 yang dilatih ulang, sehingga nilai dapat bergeser.',
-        mildScoreValue: 'Skor Ringan',
-        warnLowRes: 'Citra kecil (sisi terpendek di bawah 256 px). Prediksi pada citra beresolusi rendah kurang andal.',
-        warnNoRetina: 'Area retina yang jelas tidak terdeteksi. Ini mungkin bukan foto fundus berwarna, dan hasilnya sebaiknya diabaikan.',
-        limitationsTitle: 'Keterbatasan model ini',
-        limitationsBody: 'Dilatih hanya pada APTOS 2019. Pada kamera dan dataset lain (DDR, IDRiD, Messidor-2) performa menurun jelas pada uji lintas domain kami. Belum divalidasi secara klinis. Tampilan Grad-CAM, MS-CLA, dan graf menjelaskan model, bukan penyakitnya.',
-        camClassNote: 'Kelas Grad-CAM',
+        downloadingPdf: 'Menyiapkan laporan...',
+        analyzeAnother: 'Tinjau foto lain',
+        retakePhoto: 'Ambil ulang foto',
+        sourceFileLabel: 'Foto',
+        sampleTag: 'Foto contoh',
+        uploadedTag: 'Foto yang diunggah',
+        operatingTitle: 'Kepekaan peringatan',
+        operatingHelp:
+          'Atur seberapa waspada sistem memberi peringatan tanda awal tahap ringan. Semakin peka, semakin kecil peluang kasus ringan terlewat, tetapi lebih banyak foto normal yang ikut disarankan untuk dicek ulang.',
+        operatingRecall: 'Peluang tanda ringan terdeteksi',
+        operatingPrecision: 'Ketepatan peringatan',
+        operatingSource:
+          'Angka di atas merupakan gambaran dari pengujian sebelumnya dan dapat sedikit berbeda tergantung kamera yang digunakan.',
+        operatingOptions: {
+          argmax: {
+            label: 'Seimbang',
+            note: 'Cocok untuk skrining rutin. Peringatan pada mata sehat lebih jarang terjadi, namun sekitar 3 dari 10 tanda awal yang sangat halus bisa belum memicu peringatan.',
+          },
+          sens85: {
+            label: 'Peka',
+            note: 'Cocok bila ingin lebih berhati-hati agar tanda awal tidak terlewat. Lebih banyak foto ditandai untuk diperiksa ulang, walau sekitar separuhnya bisa saja normal saat diperiksa dokter.',
+          },
+          sens90: {
+            label: 'Sangat peka',
+            note: 'Pilihan paling waspada untuk menangkap tanda awal sebanyak mungkin. Jumlah foto yang disarankan cek ulang paling banyak agar perubahan halus tidak terlewat.',
+          },
+        },
+        mildScoreValue: 'Skor tahap ringan',
+        warnLowRes: 'Foto ini berukuran kecil sehingga hasilnya bisa kurang andal. Disarankan memakai foto yang lebih besar.',
+        warnNoRetina: 'Retina yang jelas tidak ditemukan. Ini mungkin bukan foto retina, sehingga hasil ini sebaiknya tidak dijadikan acuan.',
+        limitationsTitle: 'Perlu diketahui',
+        limitationsBody:
+          'MildSight dikembangkan dengan satu kumpulan foto. Hasil pada kamera atau kondisi lain bisa berbeda, dan alat ini belum divalidasi secara klinis. Area yang disorot menjelaskan apa yang diperhatikan sistem dan bukan penegasan suatu temuan.',
+        camClassNote: 'Disorot untuk',
+        perfTitle: 'Waktu pemrosesan',
+        perfPreprocessing: 'Persiapan foto',
+        perfFeatures: 'Ekstraksi detail',
+        perfGraphBuild: 'Pemetaan area',
+        perfGnnForward: 'Analisis pola',
+        perfGradcam: 'Peta perhatian',
+        perfVisualization: 'Visualisasi gambar',
+        perfTotal: 'Total waktu',
       },
     },
     pdf: {
-      title: 'MildSight — Ringkasan Skrining Retinopati Diabetik',
-      subtitle: 'Laporan Pendukung Skrining AI yang Dapat Dijelaskan (Non-Diagnostik)',
-      generatedAt: 'Dibuat pada',
-      caseSource: 'Sumber Citra',
-      predictedGrade: 'Prediksi Tingkat Keparahan DR',
-      binaryHead: 'Cabang Multitask Ringan vs Non-Ringan',
-      classDistribution: 'Distribusi Keyakinan 5 Kelas',
-      visualEvidence: 'Bukti Visual Retina',
-      originalLabel: 'Fundus Asli',
-      gradcamLabel: 'Overlay Peta Panas Grad-CAM',
-      recommendationHeading: 'Saran Tindak Lanjut',
-      disclaimerHeading: 'PEMBERITAHUAN MEDIS PENTING',
-      footerNote:
-        'Prototipe Riset MildSight · Institut Teknologi Sepuluh Nopember (ITS) · Hanya untuk Dukungan Skrining',
+      title: 'MildSight: Ringkasan Skrining Retinopati Diabetik',
+      subtitle: 'Laporan bantuan skrining (bukan diagnosis)',
+      generatedAt: 'Tanggal',
+      caseSource: 'Foto',
+      predictedGrade: 'Perkiraan tingkat',
+      binaryHead: 'Peringatan tahap ringan',
+      classDistribution: 'Keyakinan sistem untuk setiap tingkat',
+      visualEvidence: 'Foto retina',
+      originalLabel: 'Foto asli',
+      gradcamLabel: 'Area perhatian',
+      recommendationHeading: 'Langkah lanjutan yang disarankan',
+      disclaimerHeading: 'PERHATIAN',
+      footerNote: 'MildSight. Hanya sebagai bantuan skrining.',
     },
   },
 };

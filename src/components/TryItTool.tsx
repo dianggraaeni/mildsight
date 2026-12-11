@@ -1,12 +1,25 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
-  ArrowLeft,
+  Camera,
   Check,
   CheckCircle2,
+  ChevronDown,
+  Clock,
   Download,
   Eye,
   FileImage,
+  Flame,
+  Home,
+  Image as ImageIcon,
+  Layers,
+  ListChecks,
+  Maximize2,
+  Network,
+  SlidersHorizontal,
+  Stethoscope,
+  X,
   Loader2,
   RefreshCw,
   ShieldCheck,
@@ -17,12 +30,11 @@ import { SAMPLE_CASES, type SampleCase } from '../data/samples';
 import {
   analyzeFundusImage,
   AnalysisApiError,
-  type GraphNode,
   type OperatingKey,
   type ScreeningAnalysisResult,
 } from '../utils/fundusProcessor';
 import { downloadScreeningPdfReport } from '../utils/pdfReport';
-import { Button, ClassBadge, ConfidenceBar, DisclaimerBanner } from './ui/Primitives';
+import { Button, ConfidenceBar, DisclaimerBanner, GRADE_STYLES } from './ui/Primitives';
 
 interface TryItToolProps {
   language: Language;
@@ -60,9 +72,10 @@ export function TryItTool({
     ? { ...rawResult, mildFlag: rawResult.operatingPoints[operatingKey].mildFlag }
     : null;
 
-  const [activeTab, setActiveTab] = useState<ViewerTab>('gradcam');
+  const [activeTab, setActiveTab] = useState<ViewerTab>('original');
   const [overlayOpacity, setOverlayOpacity] = useState<number>(75);
-  const [hoveredNode, setHoveredNode] = useState<GraphNode | null>(null);
+  const [sensitivityOpen, setSensitivityOpen] = useState<boolean>(false);
+  const [zoomImage, setZoomImage] = useState<{ src: string; title: string } | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -86,7 +99,6 @@ export function TryItTool({
       setStep('analyzing');
       setProgress(8);
       setActiveAnalyzeStage(0);
-      setHoveredNode(null);
 
       // Kirim citra ke backend model (hasil nyata) sambil menampilkan progres bertahap
       const analysisPromise = analyzeFundusImage(imageUrl, fileName, sample);
@@ -116,8 +128,9 @@ export function TryItTool({
         setActiveAnalyzeStage(4);
         setResult(computed);
         setOperatingKey(computed.defaultOperatingPoint);
-        setActiveTab('gradcam');
+        setActiveTab('original');
         setOverlayOpacity(75);
+        setSensitivityOpen(false);
         setStep('result');
       } catch (err) {
         timers.forEach((id) => window.clearTimeout(id));
@@ -125,16 +138,23 @@ export function TryItTool({
         setDropState('error');
         if (err instanceof AnalysisApiError) {
           setErrorMsg(
-            err.kind === 'unreachable'
-              ? t.tryIt.upload.errorApiDown
-              : `${t.tryIt.upload.errorApi}${err.message ? ` (${err.message.slice(0, 160)})` : ''}`
+            err.kind === 'not_retina'
+              ? t.tryIt.upload.errorNotRetina
+              : err.kind === 'unreachable'
+                ? t.tryIt.upload.errorApiDown
+                : `${t.tryIt.upload.errorApi}${err.message ? ` (${err.message.slice(0, 160)})` : ''}`
           );
         } else {
           setErrorMsg(t.tryIt.upload.errorInvalidType);
         }
       }
     },
-    [t.tryIt.upload.errorInvalidType, t.tryIt.upload.errorApi, t.tryIt.upload.errorApiDown]
+    [
+      t.tryIt.upload.errorInvalidType,
+      t.tryIt.upload.errorNotRetina,
+      t.tryIt.upload.errorApi,
+      t.tryIt.upload.errorApiDown,
+    ]
   );
 
   const validateAndLoadFile = useCallback(
@@ -199,7 +219,8 @@ export function TryItTool({
     setSelectedFileName('');
     setSelectedSample(undefined);
     setResult(null);
-    setHoveredNode(null);
+    setSensitivityOpen(false);
+    setZoomImage(null);
     setProgress(0);
     setActiveAnalyzeStage(0);
     if (fileInputRef.current) {
@@ -251,12 +272,43 @@ export function TryItTool({
     { id: 'mscla', label: t.tryIt.result.viewerTabs.mscla },
     { id: 'graph', label: t.tryIt.result.viewerTabs.graph },
   ];
+  const showOpacityControl = activeTab === 'gradcam' || activeTab === 'mscla';
 
-  const showOpacityControl =
-    activeTab === 'gradcam' || activeTab === 'mscla' || activeTab === 'graph';
+  const summaryGrade: DRGradeIndex = result
+    ? result.mildFlag && result.predictedGrade <= 1
+      ? 1
+      : result.predictedGrade
+    : 0;
+  const summaryHeadline = result
+    ? result.mildFlag && result.predictedGrade <= 1
+      ? t.tryIt.result.binaryMildDetected
+      : t.grades[result.predictedGrade].name
+    : '';
+  const agree = result ? (result.predictedGrade === 1) === result.mildFlag : true;
+  const sortedGrades: DRGradeIndex[] = result
+    ? ([0, 1, 2, 3, 4] as DRGradeIndex[]).sort((x, y) => result.probabilities[y] - result.probabilities[x])
+    : [];
+  const imageCards = result
+    ? [
+        { id: 'original', title: t.tryIt.result.viewerTabs.original, caption: t.tryIt.result.viewerCaptions.original, src: result.originalUrl, Icon: ImageIcon, span: 'lg:col-span-2' },
+        { id: 'preprocessed', title: t.tryIt.result.viewerTabs.preprocessed, caption: t.tryIt.result.viewerCaptions.preprocessed, src: result.preprocessedUrl, Icon: SlidersHorizontal, span: 'lg:col-span-2' },
+        { id: 'gradcam', title: t.tryIt.result.viewerTabs.gradcam, caption: t.tryIt.result.viewerCaptions.gradcam, src: result.gradcamBlendUrl, Icon: Flame, span: 'lg:col-span-2' },
+        { id: 'mscla', title: t.tryIt.result.viewerTabs.mscla, caption: t.tryIt.result.viewerCaptions.mscla, src: result.msclaBlendUrl, Icon: Layers, span: 'lg:col-span-3' },
+        { id: 'graph', title: t.tryIt.result.viewerTabs.graph, caption: t.tryIt.result.viewerCaptions.graph, src: result.graphRenderUrl, Icon: Network, span: 'lg:col-span-3' },
+      ]
+    : [];
+
+  useEffect(() => {
+    if (!zoomImage) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomImage(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomImage]);
 
   return (
-    <main className="min-h-[calc(100vh-72px)] bg-gradient-to-b from-[#CAF0F8]/35 via-white to-white py-8 sm:py-12">
+    <main className="min-h-[calc(100vh-72px)] bg-gradient-to-b from-pale/35 via-page to-page py-8 sm:py-12">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         {/* Top Back Link & Workspace Title */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -264,23 +316,25 @@ export function TryItTool({
             <button
               type="button"
               onClick={onBackToLanding}
-              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0077B6] hover:text-[#03045E] transition-colors cursor-pointer"
+              className="group inline-flex items-center gap-2 rounded-full bg-surface border border-soft px-4 py-2 text-[14px] font-semibold text-ink shadow-[0_4px_14px_rgba(3,4,94,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00B4D8] hover:bg-pale/60 hover:shadow-[0_8px_20px_rgba(0,119,182,0.2)] active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00B4D8]"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <span className="w-7 h-7 rounded-full bg-[#0077B6] text-white flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                <Home className="w-3.5 h-3.5" />
+              </span>
               <span>{t.tryIt.backToHome}</span>
             </button>
-            <h1 className="text-[28px] leading-[36px] sm:text-[36px] sm:leading-[44px] font-bold tracking-tight text-[#03045E]">
+            <h1 className="text-[28px] leading-[36px] sm:text-[36px] sm:leading-[44px] font-bold tracking-tight text-ink">
               {t.tryIt.pageTitle}
             </h1>
-            <p className="text-[15px] leading-[24px] text-[#4A5568] max-w-[660px]">
+            <p className="text-[15px] leading-[24px] text-body max-w-[660px]">
               {t.tryIt.pageSubtitle}
             </p>
           </div>
 
           {/* Step Indicator: Upload -> Analyzing -> Result */}
           <nav
-            aria-label="Screening progress"
-            className="flex items-center gap-2 sm:gap-3 bg-white border border-[#90E0EF] rounded-[14px] px-4 py-2.5 self-start sm:self-auto shrink-0"
+            aria-label={t.tryIt.pageTitle}
+            className="flex items-center gap-2 sm:gap-3 bg-surface border border-soft rounded-[14px] px-4 py-2.5 self-start sm:self-auto shrink-0"
           >
             {stepItems.map((s, idx) => {
               const isCompleted = idx < currentStepIdx;
@@ -291,10 +345,10 @@ export function TryItTool({
                     <span
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-bold font-mono tabular-nums ${
                         isCompleted
-                          ? 'bg-[#00B4D8] text-[#03045E]'
+                          ? 'bg-[#00B4D8] text-ink'
                           : isCurrent
                             ? 'bg-[#0077B6] text-white'
-                            : 'bg-[#CAF0F8] text-[#4A5568]'
+                            : 'bg-pale text-body'
                       }`}
                     >
                       {isCompleted ? <Check className="w-3.5 h-3.5" /> : s.num}
@@ -302,10 +356,10 @@ export function TryItTool({
                     <span
                       className={`text-[13px] sm:text-[14px] font-semibold ${
                         isCurrent
-                          ? 'text-[#03045E]'
+                          ? 'text-ink'
                           : isCompleted
-                            ? 'text-[#0077B6]'
-                            : 'text-[#4A5568]'
+                            ? 'text-brand'
+                            : 'text-body'
                       }`}
                     >
                       {s.label}
@@ -315,7 +369,7 @@ export function TryItTool({
                     <span
                       aria-hidden="true"
                       className={`w-4 sm:w-7 h-[2px] rounded-full ${
-                        idx < currentStepIdx ? 'bg-[#00B4D8]' : 'bg-[#CAF0F8]'
+                        idx < currentStepIdx ? 'bg-[#00B4D8]' : 'bg-pale'
                       }`}
                     />
                   )}
@@ -355,12 +409,12 @@ export function TryItTool({
               }}
               className={`rounded-[16px] border-2 border-dashed p-6 sm:p-10 transition-all duration-150 ${
                 dropState === 'error'
-                  ? 'bg-[#FEF3C7]/60 border-[#D97706]'
+                  ? 'bg-amber-50 border-amber-500 dark:bg-amber-500/10'
                   : dropState === 'hover'
-                    ? 'bg-[#90E0EF]/45 border-[#0077B6]'
+                    ? 'bg-soft/45 border-[#0077B6]'
                     : dropState === 'filled'
-                      ? 'bg-white border-[#0077B6] border-solid shadow-[0_10px_30px_rgba(3,4,94,0.06)]'
-                      : 'bg-[#CAF0F8]/70 border-[#00B4D8]'
+                      ? 'bg-surface border-[#0077B6] border-solid shadow-[0_10px_30px_rgba(3,4,94,0.06)]'
+                      : 'bg-pale/70 border-[#00B4D8]'
               }`}
             >
               <input
@@ -377,7 +431,7 @@ export function TryItTool({
               {dropState === 'filled' && selectedImageUrl ? (
                 /* Filled state preview before starting analysis */
                 <div className="flex flex-col md:flex-row items-center gap-6 sm:gap-8">
-                  <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-[16px] overflow-hidden bg-[#03045E] border border-[#90E0EF] shrink-0">
+                  <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-[16px] overflow-hidden bg-[#03045E] border border-soft shrink-0">
                     <img
                       src={selectedImageUrl}
                       alt={selectedFileName}
@@ -387,10 +441,10 @@ export function TryItTool({
                   </div>
                   <div className="flex-1 space-y-4 text-center md:text-left">
                     <div className="space-y-1">
-                      <p className="text-[13px] font-semibold text-[#0077B6]">
+                      <p className="text-[13px] font-semibold text-brand">
                         {t.tryIt.upload.readyTitle}
                       </p>
-                      <p className="text-[20px] font-semibold text-[#03045E] break-all">
+                      <p className="text-[20px] font-semibold text-ink break-all">
                         {selectedFileName}
                       </p>
                     </div>
@@ -425,8 +479,8 @@ export function TryItTool({
                   <div
                     className={`w-16 h-16 mx-auto rounded-[16px] flex items-center justify-center ${
                       dropState === 'error'
-                        ? 'bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]'
-                        : 'bg-white text-[#0077B6] border border-[#90E0EF] shadow-xs'
+                        ? 'bg-amber-100 text-amber-700 border border-amber-500 dark:bg-amber-500/20 dark:text-amber-300'
+                        : 'bg-surface text-brand border border-soft shadow-xs'
                     }`}
                   >
                     {dropState === 'error' ? (
@@ -437,12 +491,12 @@ export function TryItTool({
                   </div>
 
                   <div className="space-y-1.5">
-                    <h2 className="text-[20px] sm:text-[22px] leading-[30px] font-semibold text-[#03045E]">
+                    <h2 className="text-[20px] sm:text-[22px] leading-[30px] font-semibold text-ink">
                       {dropState === 'hover'
                         ? t.tryIt.upload.dropHoverTitle
                         : t.tryIt.upload.dropIdleTitle}
                     </h2>
-                    <p className="text-[15px] leading-[24px] text-[#4A5568]">
+                    <p className="text-[15px] leading-[24px] text-body">
                       {t.tryIt.upload.dropSub}
                     </p>
                   </div>
@@ -450,7 +504,7 @@ export function TryItTool({
                   {dropState === 'error' && errorMsg && (
                     <div
                       role="alert"
-                      className="rounded-[12px] bg-[#FEF3C7] border border-[#F59E0B] px-4 py-3 text-[14px] font-medium text-[#92400E]"
+                      className="rounded-[12px] bg-amber-50 border border-amber-500 px-4 py-3 text-[14px] font-medium text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"
                     >
                       {errorMsg}
                     </div>
@@ -467,7 +521,7 @@ export function TryItTool({
                     </Button>
                   </div>
 
-                  <p className="text-[13px] leading-[20px] text-[#4A5568]">
+                  <p className="text-[13px] leading-[20px] text-body">
                     {t.tryIt.upload.formatsNote}
                   </p>
                 </div>
@@ -477,10 +531,10 @@ export function TryItTool({
             {/* Sample Fundus Images Row (3 Thumbnails) */}
             <section className="space-y-4">
               <div className="space-y-1">
-                <h2 className="text-[20px] leading-[28px] font-semibold text-[#03045E]">
+                <h2 className="text-[20px] leading-[28px] font-semibold text-ink">
                   {t.tryIt.upload.samplesTitle}
                 </h2>
-                <p className="text-[14px] leading-[22px] text-[#4A5568]">
+                <p className="text-[14px] leading-[22px] text-body">
                   {t.tryIt.upload.samplesSubtitle}
                 </p>
               </div>
@@ -491,9 +545,9 @@ export function TryItTool({
                     key={sample.id}
                     type="button"
                     onClick={() => handleSelectSample(sample)}
-                    className="group text-left rounded-[16px] bg-white border border-[#90E0EF] hover:border-[#0077B6] p-4 shadow-[0_6px_22px_rgba(3,4,94,0.04)] hover:shadow-[0_12px_28px_rgba(0,119,182,0.12)] transition-all duration-150 flex items-center gap-4 cursor-pointer"
+                    className="group text-left rounded-[16px] bg-surface border border-soft hover:bg-gradient-to-br hover:from-pale hover:via-[#E3F8FD] hover:to-surface dark:hover:from-[#183E61] dark:hover:via-[#142F4D] dark:hover:to-surface hover:border-[#00B4D8] p-4 shadow-[0_6px_22px_rgba(3,4,94,0.04)] hover:shadow-[0_14px_32px_rgba(0,180,216,0.25),inset_0_0_24px_rgba(0,180,216,0.15)] transition-all duration-200 flex items-center gap-4 cursor-pointer hover:-translate-y-0.5"
                   >
-                    <div className="w-20 h-20 rounded-[12px] overflow-hidden bg-[#03045E] shrink-0 border border-[#03045E]/10">
+                    <div className="w-20 h-20 rounded-[12px] overflow-hidden bg-[#03045E] shrink-0 border border-ink/10">
                       <img
                         src={sample.imageUrl}
                         alt={language === 'id' ? sample.titleId : sample.titleEn}
@@ -502,14 +556,14 @@ export function TryItTool({
                       />
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-[15px] leading-[22px] font-semibold text-[#03045E] truncate">
+                      <p className="text-[15px] leading-[22px] font-semibold text-ink truncate">
                         {language === 'id' ? sample.titleId : sample.titleEn}
                       </p>
-                      <p className="text-[13px] leading-[19px] text-[#4A5568]">
+                      <p className="text-[13px] leading-[19px] text-body">
                         {language === 'id' ? sample.subtitleId : sample.subtitleEn}
                       </p>
-                      <p className="text-[13px] font-semibold text-[#0077B6] pt-0.5">
-                        {t.tryIt.upload.useSampleAction} →
+                      <p className="text-[13px] font-semibold text-brand pt-0.5">
+                        {t.tryIt.upload.useSampleAction}
                       </p>
                     </div>
                   </button>
@@ -518,13 +572,13 @@ export function TryItTool({
             </section>
 
             {/* Privacy Note */}
-            <div className="rounded-[16px] bg-white border border-[#90E0EF] p-5 flex items-start gap-3.5">
-              <ShieldCheck className="w-5 h-5 text-[#0077B6] shrink-0 mt-0.5" />
+            <div className="rounded-[16px] bg-surface border border-soft p-5 flex items-start gap-3.5">
+              <ShieldCheck className="w-5 h-5 text-brand shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <p className="text-[14px] font-semibold text-[#03045E]">
+                <p className="text-[14px] font-semibold text-ink">
                   {t.tryIt.upload.privacyTitle}
                 </p>
-                <p className="text-[13px] leading-[20px] text-[#4A5568]">
+                <p className="text-[13px] leading-[20px] text-body">
                   {t.tryIt.upload.privacyBody}
                 </p>
               </div>
@@ -536,11 +590,11 @@ export function TryItTool({
         {/*                        STATE 2: ANALYZING                         */}
         {/* ================================================================= */}
         {step === 'analyzing' && (
-          <div className="rounded-[20px] bg-white border border-[#90E0EF] shadow-[0_12px_36px_rgba(3,4,94,0.06)] p-6 sm:p-10">
+          <div className="rounded-[20px] bg-surface border border-soft shadow-[0_12px_36px_rgba(3,4,94,0.06)] p-6 sm:p-10">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
               {/* Left Scanning Preview */}
               <div className="md:col-span-5 flex justify-center">
-                <div className="relative w-full max-w-[300px] aspect-square rounded-[18px] overflow-hidden bg-[#03045E] border border-[#90E0EF]">
+                <div className="relative w-full max-w-[300px] aspect-square rounded-[18px] overflow-hidden bg-[#03045E] border border-soft">
                   {selectedImageUrl && (
                     <img
                       src={selectedImageUrl}
@@ -566,14 +620,14 @@ export function TryItTool({
               <div className="md:col-span-7 space-y-6">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-[22px] sm:text-[24px] leading-[32px] font-semibold text-[#03045E]">
+                    <h2 className="text-[22px] sm:text-[24px] leading-[32px] font-semibold text-ink">
                       {t.tryIt.analyzing.title}
                     </h2>
-                    <span className="font-mono tabular-nums text-[18px] font-bold text-[#0077B6]">
+                    <span className="font-mono tabular-nums text-[18px] font-bold text-brand">
                       {progress}%
                     </span>
                   </div>
-                  <p className="text-[14px] leading-[22px] text-[#4A5568]">
+                  <p className="text-[14px] leading-[22px] text-body">
                     {t.tryIt.analyzing.subtitle}
                   </p>
                 </div>
@@ -584,7 +638,7 @@ export function TryItTool({
                   aria-valuenow={progress}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  className="w-full h-3 rounded-full bg-[#CAF0F8] overflow-hidden"
+                  className="w-full h-3 rounded-full bg-pale overflow-hidden"
                 >
                   <div
                     className="h-full rounded-full bg-[#00B4D8] transition-all duration-300"
@@ -602,30 +656,30 @@ export function TryItTool({
                         key={st.label}
                         className={`rounded-[12px] px-4 py-3 border flex items-center gap-3.5 transition-colors ${
                           active
-                            ? 'bg-[#CAF0F8]/65 border-[#00B4D8]'
+                            ? 'bg-pale/65 border-[#00B4D8]'
                             : done
-                              ? 'bg-white border-[#90E0EF]'
-                              : 'bg-white/60 border-[#CAF0F8]'
+                              ? 'bg-surface border-soft'
+                              : 'bg-surface/60 border-pale'
                         }`}
                       >
                         <div className="shrink-0">
                           {done ? (
-                            <CheckCircle2 className="w-5 h-5 text-[#0077B6]" />
+                            <CheckCircle2 className="w-5 h-5 text-brand" />
                           ) : active ? (
-                            <Loader2 className="w-5 h-5 text-[#0077B6] animate-spin" />
+                            <Loader2 className="w-5 h-5 text-brand animate-spin" />
                           ) : (
-                            <span className="w-5 h-5 rounded-full border-2 border-[#90E0EF] inline-block" />
+                            <span className="w-5 h-5 rounded-full border-2 border-soft inline-block" />
                           )}
                         </div>
                         <div className="min-w-0">
                           <p
                             className={`text-[15px] font-semibold ${
-                              active || done ? 'text-[#03045E]' : 'text-[#4A5568]'
+                              active || done ? 'text-ink' : 'text-body'
                             }`}
                           >
                             {st.label}
                           </p>
-                          <p className="text-[13px] leading-[19px] text-[#4A5568]">{st.sub}</p>
+                          <p className="text-[13px] leading-[19px] text-body">{st.sub}</p>
                         </div>
                       </li>
                     );
@@ -640,177 +694,243 @@ export function TryItTool({
         {/*                          STATE 3: RESULT                          */}
         {/* ================================================================= */}
         {step === 'result' && result && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-            {/* LEFT COLUMN: Interactive Fundus Viewer with 5 Tabs + Opacity Slider */}
-            <div className="lg:col-span-7 rounded-[20px] bg-white border border-[#90E0EF] shadow-[0_10px_32px_rgba(3,4,94,0.05)] p-4 sm:p-6 space-y-5">
-              {/* 5 Visualization Tabs */}
-              <div
-                role="tablist"
-                aria-label="Retinal visualization layers"
-                className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1"
-              >
-                {viewerTabs.map((tab) => {
-                  const active = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      role="tab"
-                      type="button"
-                      aria-selected={active}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`px-3.5 py-2 rounded-[10px] text-[13px] sm:text-[14px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] ${
-                        active
-                          ? 'bg-[#0077B6] text-white shadow-xs'
-                          : 'bg-[#CAF0F8]/60 text-[#03045E] hover:bg-[#90E0EF]/70'
+          <div className="space-y-6">
+            {result.warnings.length > 0 && (
+              <div className="rounded-[14px] border border-amber-400 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 space-y-1">
+                {result.warnings.map((w) => (
+                  <p key={w} className="text-[14px] leading-[21px] text-amber-900 dark:text-amber-200">
+                    {w === 'low_resolution' ? t.tryIt.result.warnLowRes : t.tryIt.result.warnNoRetina}
+                  </p>
+                ))}
+              </div>
+            )}
+
+            {/* ======================== FOTO INPUT & LAYER INTERAKTIF ======================== */}
+            <motion.section
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="rounded-[20px] bg-surface border border-soft shadow-[0_10px_30px_rgba(3,4,94,0.06)] p-5 sm:p-6 space-y-5"
+            >
+              {/* Toolbar atas: Filter kepekaan di kiri, Tab layer di tengah, Ambil ulang foto di kanan */}
+              <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+                {/* Kiri: Pengaturan filter kepekaan */}
+                <div className="flex items-center justify-start shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setSensitivityOpen((prev) => !prev)}
+                    aria-expanded={sensitivityOpen}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border text-[13px] sm:text-[14px] font-semibold transition-all duration-200 cursor-pointer min-h-[40px] ${
+                      sensitivityOpen
+                        ? 'bg-pale border-[#0077B6] text-ink ring-2 ring-[#0077B6]/25'
+                        : 'bg-surface border-soft text-ink hover:bg-pale/50 hover:border-[#00B4D8]'
+                    }`}
+                  >
+                    <SlidersHorizontal className="w-4 h-4 text-brand shrink-0" />
+                    <span>
+                      {t.tryIt.result.operatingTitle}:{' '}
+                      <strong className="text-brand">
+                        {t.tryIt.result.operatingOptions[operatingKey].label}
+                      </strong>
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-body transition-transform duration-200 ${
+                        sensitivityOpen ? 'rotate-180' : ''
                       }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
+                    />
+                  </button>
+                </div>
+
+                {/* Tengah: 5 Tab layer */}
+                <div
+                  role="tablist"
+                  aria-label={t.tryIt.result.viewerTabs.original}
+                  className="flex flex-wrap items-center justify-start xl:justify-center gap-1.5 flex-1"
+                >
+                  {viewerTabs.map((tab) => {
+                    const active = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        role="tab"
+                        type="button"
+                        aria-selected={active}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`px-3 py-2 rounded-[10px] text-[13px] font-semibold transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] ${
+                          active
+                            ? 'bg-[#0077B6] text-white shadow-md'
+                            : 'bg-pale/60 text-ink hover:bg-soft/70'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Kanan: Retake photo */}
+                <div className="flex items-center justify-start xl:justify-end shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-soft bg-surface text-ink hover:bg-pale/60 hover:border-[#00B4D8] text-[13px] sm:text-[14px] font-semibold transition-all duration-200 cursor-pointer min-h-[40px] hover:-translate-y-0.5 active:translate-y-0"
+                  >
+                    <Camera className="w-4 h-4 text-brand shrink-0" />
+                    <span>{t.tryIt.result.retakePhoto}</span>
+                  </button>
+                </div>
               </div>
 
-              {/* Square Darkroom Image Viewport */}
-              <div className="relative aspect-square w-full rounded-[16px] overflow-hidden bg-[#03045E] border border-[#03045E]/15">
-                {/* Base Layer: Original or Preprocessed */}
+              {/* Panel filter kepekaan peringatan */}
+              <AnimatePresence initial={false}>
+                {sensitivityOpen && (
+                  <motion.div
+                    key="sensitivity-filter"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
+                    className="overflow-hidden"
+                  >
+                    <div className="rounded-[16px] bg-pale/35 border border-soft p-4 sm:p-5 space-y-3.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <h2 className="text-[14px] font-bold text-ink">
+                            {t.tryIt.result.operatingTitle}
+                          </h2>
+                          <p className="text-[13px] leading-[20px] text-body">
+                            {t.tryIt.result.operatingHelp}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSensitivityOpen(false)}
+                          aria-label={t.tryIt.result.closeImage}
+                          className="w-8 h-8 rounded-[8px] inline-flex items-center justify-center text-body hover:text-ink hover:bg-surface/80 transition-colors cursor-pointer shrink-0"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div role="radiogroup" className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {(['argmax', 'sens85', 'sens90'] as OperatingKey[]).map((key) => {
+                          const op = result.operatingPoints[key];
+                          const text = t.tryIt.result.operatingOptions[key];
+                          const active = operatingKey === key;
+                          const activeStyles: Record<OperatingKey, string> = {
+                            argmax: 'bg-[#0077B6] border-[#0077B6] text-white shadow-md',
+                            sens85: 'bg-amber-500 border-amber-500 text-white shadow-md',
+                            sens90: 'bg-red-600 border-red-600 text-white shadow-md',
+                          };
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              role="radio"
+                              aria-checked={active}
+                              onClick={() => setOperatingKey(key)}
+                              className={`text-left rounded-[12px] border px-3.5 py-3 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 ${
+                                active
+                                  ? activeStyles[key]
+                                  : 'bg-surface/85 border-soft text-ink hover:bg-surface hover:border-[#00B4D8]'
+                              }`}
+                            >
+                              <span className="block text-[14px] font-bold">
+                                {text.label}
+                              </span>
+                              <span
+                                className={`block mt-1 text-[12px] leading-[18px] ${
+                                  active ? 'text-white/90' : 'text-body'
+                                }`}
+                              >
+                                {t.tryIt.result.operatingRecall}:{' '}
+                                <strong className={active ? 'text-white' : 'text-ink'}>
+                                  {Math.round(op.nested_recall_mild * 100)}%
+                                </strong>
+                              </span>
+                              <span
+                                className={`block text-[12px] leading-[18px] ${
+                                  active ? 'text-white/90' : 'text-body'
+                                }`}
+                              >
+                                {t.tryIt.result.operatingPrecision}:{' '}
+                                <strong className={active ? 'text-white' : 'text-ink'}>
+                                  {Math.round(op.nested_precision_mild * 100)}%
+                                </strong>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="rounded-[10px] bg-surface/80 border border-soft/70 px-3.5 py-2.5 space-y-0.5">
+                        <p className="text-[13px] leading-[19px] font-medium text-ink">
+                          {t.tryIt.result.operatingOptions[operatingKey].note}
+                        </p>
+                        <p className="text-[12px] leading-[18px] text-body">
+                          {t.tryIt.result.operatingSource}
+                        </p>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div className="relative aspect-square w-full max-w-[520px] mx-auto rounded-[18px] overflow-hidden bg-[#03045E] border border-[#03045E]/15">
                 <img
                   src={
-                    activeTab === 'original' ? result.originalUrl : result.preprocessedUrl
+                    activeTab === 'original'
+                      ? result.originalUrl
+                      : activeTab === 'graph'
+                        ? result.graphRenderUrl
+                        : result.preprocessedUrl
                   }
                   alt={t.tryIt.result.viewerTabs[activeTab]}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover select-none"
                 />
 
-                {/* Grad-CAM Heatmap Overlay */}
                 {activeTab === 'gradcam' && (
                   <img
                     src={result.gradcamUrl}
-                    alt="Grad-CAM activation heatmap"
+                    alt={t.tryIt.result.viewerTabs.gradcam}
                     referrerPolicy="no-referrer"
                     style={{ opacity: overlayOpacity / 100 }}
                     className="absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-100"
                   />
                 )}
 
-                {/* MS-CLA Attention Overlay */}
                 {activeTab === 'mscla' && (
                   <img
                     src={result.msclaUrl}
-                    alt="MS-CLA multi-scale attention overlay"
+                    alt={t.tryIt.result.viewerTabs.mscla}
                     referrerPolicy="no-referrer"
                     style={{ opacity: overlayOpacity / 100 }}
                     className="absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-100"
                   />
                 )}
 
-                {/* Interactive GCN Graph Structure SVG Overlay */}
-                {activeTab === 'graph' && (
-                  <svg
-                    viewBox="0 0 100 100"
-                    style={{ opacity: Math.max(0.15, overlayOpacity / 100) }}
-                    className="absolute inset-0 w-full h-full"
-                    aria-label="Graph Convolutional Network lesion topology"
-                  >
-                    {/* Dark subtle wash to boost graph visibility */}
-                    <rect width="100" height="100" fill="rgba(3,4,94,0.28)" />
-
-                    {/* Edges */}
-                    {result.graphEdges.map((edge) => {
-                      const fromNode = result.graphNodes.find((n) => n.id === edge.from);
-                      const toNode = result.graphNodes.find((n) => n.id === edge.to);
-                      if (!fromNode || !toNode) return null;
-                      return (
-                        <line
-                          key={`${edge.from}-${edge.to}`}
-                          x1={fromNode.x}
-                          y1={fromNode.y}
-                          x2={toNode.x}
-                          y2={toNode.y}
-                          stroke="#90E0EF"
-                          strokeWidth={0.45 + edge.strength * 0.65}
-                          strokeOpacity={0.45 + edge.strength * 0.45}
-                        />
-                      );
-                    })}
-
-                    {/* Interactive Nodes */}
-                    {result.graphNodes.map((node) => {
-                      const isWarningNode =
-                        node.kind === 'hemorrhage' || node.kind === 'exudate';
-                      const isActive = hoveredNode?.id === node.id;
-                      const fill = isWarningNode
-                        ? '#F59E0B'
-                        : node.kind === 'microaneurysm'
-                          ? '#00B4D8'
-                          : '#CAF0F8';
-                      return (
-                        <g
-                          key={node.id}
-                          className="cursor-pointer"
-                          onMouseEnter={() => setHoveredNode(node)}
-                          onMouseLeave={() => setHoveredNode(null)}
-                          onClick={() =>
-                            setHoveredNode((prev) => (prev?.id === node.id ? null : node))
-                          }
-                        >
-                          <circle
-                            cx={node.x}
-                            cy={node.y}
-                            r={isActive ? 4.4 : 3.2}
-                            fill={fill}
-                            fillOpacity="0.28"
-                          />
-                          <circle
-                            cx={node.x}
-                            cy={node.y}
-                            r={isActive ? 2.2 : 1.7}
-                            fill={fill}
-                            stroke="#FFFFFF"
-                            strokeWidth="0.6"
-                          />
-                        </g>
-                      );
-                    })}
-                  </svg>
-                )}
-
-                {/* Bottom Overlay Legend / Active Node Readout */}
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#03045E]/92 via-[#03045E]/65 to-transparent px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#CAF0F8]">
-                  {activeTab === 'graph' ? (
-                    hoveredNode ? (
-                      <span className="font-semibold text-white">
-                        {language === 'id' ? hoveredNode.labelId : hoveredNode.labelEn} ·{' '}
-                        <span className="font-mono tabular-nums text-[#90E0EF]">
-                          w={hoveredNode.weight.toFixed(2)}
-                        </span>
-                      </span>
-                    ) : (
-                      <span>{t.tryIt.result.graphHoverHint}</span>
-                    )
-                  ) : (
-                    <span>
-                      {t.tryIt.result.sourceFileLabel}:{' '}
-                      <strong className="text-white font-semibold">{result.sourceName}</strong>
-                    </span>
-                  )}
+                  <span className="truncate max-w-[65%]">
+                    {t.tryIt.result.sourceFileLabel}:{' '}
+                    <strong className="text-white font-semibold">{result.sourceName}</strong>
+                  </span>
 
                   {(activeTab === 'gradcam' || activeTab === 'mscla') && (
                     <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-                      <span className="font-mono text-[11px] text-[#90E0EF]">Low</span>
+                      <span className="text-[11px] text-[#90E0EF]">{t.tryIt.result.legendLow}</span>
                       <span className="w-16 h-2 rounded-full bg-gradient-to-r from-[#0077B6] via-[#00B4D8] to-[#F59E0B]" />
-                      <span className="font-mono text-[11px] text-white">High</span>
+                      <span className="text-[11px] text-white">{t.tryIt.result.legendHigh}</span>
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Opacity Slider Control (active for overlay views) */}
               {showOpacityControl && (
-                <div className="rounded-[12px] bg-[#CAF0F8]/55 border border-[#90E0EF] px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="max-w-[520px] mx-auto rounded-[12px] bg-pale/55 border border-soft px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
                   <label
                     htmlFor="overlay-opacity-slider"
-                    className="text-[13px] font-semibold text-[#03045E] whitespace-nowrap"
+                    className="text-[13px] font-semibold text-ink whitespace-nowrap"
                   >
                     {t.tryIt.result.opacityLabel}
                   </label>
@@ -823,254 +943,343 @@ export function TryItTool({
                     onChange={(e) => setOverlayOpacity(Number(e.target.value))}
                     className="mildsight-slider flex-1"
                   />
-                  <span className="font-mono tabular-nums text-[13px] font-semibold text-[#0077B6] w-10 text-right shrink-0">
+                  <span className="font-mono tabular-nums text-[13px] font-semibold text-brand w-10 text-right shrink-0">
                     {overlayOpacity}%
                   </span>
                 </div>
               )}
 
-              {/* Graph Legend when Graph tab active */}
-              {activeTab === 'graph' && (
-                <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#4A5568]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#00B4D8] border border-[#03045E]/30" />
-                    {t.tryIt.result.graphLegendNodes} ({result.graphNodes.length})
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-4 h-0.5 bg-[#0077B6]" />
-                    {t.tryIt.result.graphLegendEdges} ({result.graphEdges.length})
-                  </span>
-                </div>
-              )}
-
-              {/* Plain-Language Caption for Active Tab */}
-              <p className="text-[14px] leading-[22px] text-[#4A5568]">
+              <p className="max-w-[520px] mx-auto text-[14px] leading-[22px] text-body">
                 {t.tryIt.result.viewerCaptions[activeTab]}
                 {activeTab === 'gradcam' && (
-                  <span className="font-mono text-[12px] text-[#0077B6]">
+                  <span className="font-semibold text-brand">
                     {' '}
-                    ({t.tryIt.result.camClassNote}: {t.grades[result.camClass as DRGradeIndex].shortName})
+                    ({t.tryIt.result.camClassNote} {t.grades[result.camClass as DRGradeIndex].shortName.toLowerCase()})
                   </span>
                 )}
               </p>
-            </div>
+            </motion.section>
 
-            {/* RIGHT COLUMN: Clinical Result Card, 5 Confidence Bars, Mild vs Non-Mild Card, Guidance, PDF */}
-            <div className="lg:col-span-5 space-y-5">
-              {/* Primary Grade & 5-Class Distribution Card */}
-              <div className="rounded-[20px] bg-white border border-[#90E0EF] shadow-[0_10px_32px_rgba(3,4,94,0.05)] p-6 space-y-6">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 text-[13px] font-semibold text-[#0077B6]">
-                    <span>{t.tryIt.result.predictedGradeLabel}</span>
-                    <span className="text-[#4A5568] font-medium">
-                      {result.isSample ? t.tryIt.result.sampleTag : t.tryIt.result.uploadedTag}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <ClassBadge
-                      grade={result.predictedGrade}
-                      label={t.grades[result.predictedGrade].name}
-                      size="lg"
-                    />
-                    <div className="text-right">
-                      <p className="font-mono tabular-nums text-[28px] leading-[32px] font-bold text-[#03045E]">
-                        {Math.round(result.probabilities[result.predictedGrade] * 100)}%
-                      </p>
-                      <p className="text-[12px] text-[#4A5568]">
-                        {t.tryIt.result.confidenceLabel}
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="text-[14px] leading-[22px] text-[#4A5568]">
-                    {t.grades[result.predictedGrade].description}
-                  </p>
-                </div>
-
-                {/* 5 Horizontal Confidence Bars */}
-                <div className="pt-5 border-t border-[#CAF0F8] space-y-3.5">
-                  <h2 className="text-[15px] font-semibold text-[#03045E]">
-                    {t.tryIt.result.classBreakdownTitle}
-                  </h2>
-                  <div className="space-y-3">
-                    {([0, 1, 2, 3, 4] as DRGradeIndex[]).map((gIdx) => (
-                      <ConfidenceBar
-                        key={gIdx}
-                        grade={gIdx}
-                        label={t.grades[gIdx].name}
-                        value={result.probabilities[gIdx]}
-                        isPrimary={gIdx === result.predictedGrade}
-                      />
-                    ))}
-                  </div>
-                </div>
+            {/* ============================ KESIMPULAN ============================ */}
+            <motion.section
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className={`rounded-[20px] border border-l-[8px] p-5 sm:p-7 shadow-[0_10px_30px_rgba(3,4,94,0.07)] ${GRADE_STYLES[summaryGrade].card} ${GRADE_STYLES[summaryGrade].accent}`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-2 text-[14px] font-semibold text-ink">
+                  <Stethoscope className="w-4 h-4" />
+                  {t.tryIt.result.summaryTitle}
+                </p>
+                <span className="text-[12px] font-medium text-body">
+                  {result.isSample ? t.tryIt.result.sampleTag : t.tryIt.result.uploadedTag}
+                </span>
               </div>
 
-              {/* Separate "Mild vs Non-Mild" Binary Indicator Card */}
-              <div
-                className={`rounded-[16px] border p-5 space-y-3 ${
-                  result.mildFlag
-                    ? 'bg-[#CAF0F8]/80 border-[#00B4D8]'
-                    : 'bg-white border-[#90E0EF]'
-                }`}
+              <h2
+                className={`mt-3 text-[28px] leading-[34px] sm:text-[34px] sm:leading-[40px] font-bold tracking-tight ${GRADE_STYLES[summaryGrade].text}`}
               >
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-[14px] font-semibold text-[#0077B6]">
-                    {t.tryIt.result.binaryCardTitle}
-                  </h2>
-                  <span className="font-mono tabular-nums text-[14px] font-bold text-[#03045E]">
-                    {Math.round(result.mildProbability * 100)}%
-                  </span>
-                </div>
+                {summaryHeadline}
+              </h2>
+              <p className="mt-2 text-[15px] leading-[24px] text-ink/85 max-w-[720px]">
+                {t.grades[summaryGrade].description}
+              </p>
 
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${
-                      result.mildFlag
-                        ? 'bg-[#0077B6] text-white'
-                        : 'bg-[#CAF0F8] text-[#03045E]'
-                    }`}
-                  >
-                    <Eye className="w-4 h-4" />
-                  </span>
-                  <p className="text-[17px] leading-[24px] font-bold text-[#03045E]">
-                    {result.mildFlag
-                      ? t.tryIt.result.binaryMildDetected
-                      : t.tryIt.result.binaryNonMild}
+              <dl className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  { k: t.tryIt.result.summaryGradeLine, v: t.grades[result.predictedGrade].name },
+                  {
+                    k: t.tryIt.result.summaryMildLine,
+                    v: result.mildFlag ? t.tryIt.result.summaryYes : t.tryIt.result.summaryNo,
+                  },
+                  {
+                    k: t.tryIt.result.agreementLabel,
+                    v: agree ? t.tryIt.result.agreementHigh : t.tryIt.result.agreementReview,
+                  },
+                ].map((row) => (
+                  <div key={row.k} className="rounded-[12px] bg-surface/80 border border-ink/10 px-4 py-3">
+                    <dt className="text-[12px] text-body">{row.k}</dt>
+                    <dd className="text-[15px] font-semibold text-ink">{row.v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </motion.section>
+
+            {/* ===================== DUA PENILAIAN: TINGKAT DAN TAHAP RINGAN ===================== */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+              {/* ---- Tingkat keparahan ---- */}
+              <motion.section
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.08 }}
+                className="rounded-[20px] bg-surface border border-soft border-l-[6px] border-l-[#0077B6] shadow-[0_10px_30px_rgba(3,4,94,0.06)] p-5 sm:p-6 space-y-5 flex flex-col"
+              >
+                <h2 className="inline-flex items-center gap-2 text-[16px] font-bold text-ink">
+                  <ListChecks className="w-5 h-5 text-brand" />
+                  {t.tryIt.result.severityTitle}
+                </h2>
+
+                <div
+                  className={`rounded-[16px] px-5 py-5 text-center ${GRADE_STYLES[result.predictedGrade].solid}`}
+                >
+                  <p className="text-[13px] opacity-90">{t.tryIt.result.predictedGradeLabel}</p>
+                  <p className="text-[28px] leading-[34px] font-bold mt-0.5">
+                    {t.grades[result.predictedGrade].name}
+                  </p>
+                  <p className="text-[13px] opacity-90 mt-1">
+                    {t.tryIt.result.confidenceLabel}:{' '}
+                    <strong className="font-mono tabular-nums">
+                      {Math.round(result.probabilities[result.predictedGrade] * 100)}%
+                    </strong>
                   </p>
                 </div>
 
-                <div className="w-full h-2 rounded-full bg-white overflow-hidden border border-[#90E0EF]/60">
-                  <div
-                    className="h-full rounded-full bg-[#0077B6] transition-all duration-300"
-                    style={{ width: `${Math.round(result.mildProbability * 100)}%` }}
+                <div className="space-y-3.5">
+                  {sortedGrades.map((gIdx) => (
+                    <ConfidenceBar
+                      key={gIdx}
+                      grade={gIdx}
+                      label={t.grades[gIdx].name}
+                      value={result.probabilities[gIdx]}
+                      isPrimary={gIdx === result.predictedGrade}
+                    />
+                  ))}
+                </div>
+              </motion.section>
+
+              {/* ---- Peringatan tahap ringan ---- */}
+              <motion.section
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.16 }}
+                className="rounded-[20px] bg-surface border border-soft border-l-[6px] border-l-[#00B4D8] shadow-[0_10px_30px_rgba(3,4,94,0.06)] p-5 sm:p-6 space-y-5 flex flex-col"
+              >
+                <h2 className="inline-flex items-center gap-2 text-[16px] font-bold text-ink">
+                  <ShieldCheck className="w-5 h-5 text-brand" />
+                  {t.tryIt.result.binaryCardTitle}
+                </h2>
+
+                <div
+                  className={`rounded-[16px] px-5 py-5 text-center ${
+                    result.mildFlag ? GRADE_STYLES[1].solid : GRADE_STYLES[0].solid
+                  }`}
+                >
+                  <p className="text-[13px] opacity-90">{t.tryIt.result.binaryResultLabel}</p>
+                  <p className="text-[28px] leading-[34px] font-bold mt-0.5">
+                    {result.mildFlag
+                      ? t.tryIt.result.binaryMildLabel
+                      : t.tryIt.result.binaryNotMildLabel}
+                  </p>
+                </div>
+
+                <div className="space-y-3.5">
+                  <ConfidenceBar
+                    grade={1}
+                    label={t.tryIt.result.binaryMildLabel}
+                    value={result.mildProbability}
+                    isPrimary={result.mildFlag}
+                  />
+                  <ConfidenceBar
+                    grade={0}
+                    label={t.tryIt.result.binaryNotMildLabel}
+                    value={1 - result.mildProbability}
+                    isPrimary={!result.mildFlag}
                   />
                 </div>
 
-                <p className="text-[13px] leading-[20px] text-[#4A5568]">
+                <p className="text-[14px] leading-[22px] text-body">
                   {result.mildFlag
                     ? t.tryIt.result.binaryMildExplain
                     : t.tryIt.result.binaryNonMildExplain}
                 </p>
-              </div>
+              </motion.section>
+            </div>
 
-              {/* Titik operasi: angka dari estimasi OOF, ditampilkan terbuka */}
-              <div className="rounded-[16px] bg-white border border-[#90E0EF] p-5 space-y-3">
-                <h2 className="text-[14px] font-semibold text-[#0077B6]">
-                  {t.tryIt.result.operatingTitle}
+            {/* ============================== ANALISIS GAMBAR ============================== */}
+            <section className="rounded-[20px] bg-surface border border-soft shadow-[0_10px_30px_rgba(3,4,94,0.06)] p-5 sm:p-6 space-y-5">
+              <div className="space-y-1">
+                <h2 className="inline-flex items-center gap-2 text-[18px] font-bold text-ink">
+                  <ImageIcon className="w-5 h-5 text-brand" />
+                  {t.tryIt.result.imageSectionTitle}
                 </h2>
-                <p className="text-[13px] leading-[20px] text-[#4A5568]">
-                  {t.tryIt.result.operatingHelp}
+                <p className="text-[14px] leading-[22px] text-body max-w-[760px]">
+                  {t.tryIt.result.imageSectionSubtitle}
                 </p>
-                <div role="radiogroup" className="grid grid-cols-1 gap-2">
-                  {(['argmax', 'sens85', 'sens90'] as OperatingKey[]).map((key) => {
-                    const op = result.operatingPoints[key];
-                    const active = operatingKey === key;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => setOperatingKey(key)}
-                        className={`text-left rounded-[12px] border px-3.5 py-2.5 cursor-pointer transition-colors ${
-                          active
-                            ? 'bg-[#CAF0F8]/70 border-[#0077B6]'
-                            : 'bg-white border-[#90E0EF] hover:bg-[#CAF0F8]/35'
-                        }`}
-                      >
-                        <span className="flex flex-col gap-0.5">
-                          <span className="text-[14px] font-semibold text-[#03045E]">
-                            {language === 'id' ? op.label_id : op.label_en}
-                          </span>
-                          <span className="font-mono tabular-nums text-[12px] text-[#4A5568]">
-                            {t.tryIt.result.operatingRecall} {op.nested_recall_mild.toFixed(2)} ·{' '}
-                            {t.tryIt.result.operatingPrecision} {op.nested_precision_mild.toFixed(2)}
-                          </span>
-                        </span>
-                        {active && (
-                          <span className="block mt-1 text-[12.5px] leading-[19px] text-[#4A5568]">
-                            {language === 'id' ? op.note_id : op.note_en}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="text-[12px] leading-[18px] text-[#4A5568]">
-                  {t.tryIt.result.mildScoreValue}:{' '}
-                  <span className="font-mono tabular-nums font-semibold text-[#03045E]">
-                    {result.mildProbability.toFixed(3)}
-                  </span>{' '}
-                  · {t.tryIt.result.operatingSource}
-                </p>
+                <p className="text-[12px] text-brand font-medium">{t.tryIt.result.enlargeHint}</p>
               </div>
 
-              {result.warnings.length > 0 && (
-                <div className="rounded-[12px] border border-[#F59E0B] bg-[#FEF3C7]/60 px-4 py-3 space-y-1">
-                  {result.warnings.map((w) => (
-                    <p key={w} className="text-[13px] leading-[20px] text-[#92400E]">
-                      {w === 'low_resolution' ? t.tryIt.result.warnLowRes : t.tryIt.result.warnNoRetina}
-                    </p>
-                  ))}
-                </div>
-              )}
-
-              <div className="rounded-[12px] border border-[#90E0EF] bg-[#CAF0F8]/30 px-4 py-3 space-y-1">
-                <h3 className="text-[13px] font-semibold text-[#03045E]">
-                  {t.tryIt.result.limitationsTitle}
-                </h3>
-                <p className="text-[12.5px] leading-[19px] text-[#4A5568]">
-                  {t.tryIt.result.limitationsBody}
-                </p>
-                <p className="text-[11.5px] leading-[17px] text-[#6B7280]">
-                  {result.modelName} · {result.latencyMs} ms
-                </p>
-              </div>
-
-              {/* Clinical Recommendation & Actions Card */}
-              <div className="rounded-[16px] bg-white border border-[#90E0EF] p-6 space-y-5">
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-[15px] font-semibold text-[#03045E]">
-                      {t.tryIt.result.recommendationTitle}
-                    </h2>
-                    <span
-                      className={`text-[12px] font-semibold ${
-                        result.predictedGrade >= 3 ? 'text-[#B45309]' : 'text-[#0077B6]'
-                      }`}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+                {imageCards.map((card, idx) => (
+                  <motion.div
+                    key={card.id}
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.05 * idx }}
+                    whileHover={{ y: -4 }}
+                    className={`rounded-[16px] bg-surface border border-soft hover:bg-gradient-to-br hover:from-pale hover:via-[#E3F8FD] hover:to-surface dark:hover:from-[#183E61] dark:hover:via-[#142F4D] dark:hover:to-surface hover:border-[#00B4D8] hover:shadow-[0_16px_36px_rgba(0,180,216,0.26),inset_0_0_26px_rgba(0,180,216,0.15)] transition-all duration-200 overflow-hidden flex flex-col ${card.span}`}
+                  >
+                    <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+                      <p className="inline-flex items-center gap-2 text-[14px] font-semibold text-ink">
+                        <card.Icon className="w-4 h-4 text-brand" />
+                        {card.title}
+                      </p>
+                      <Maximize2 className="w-3.5 h-3.5 text-body" aria-hidden="true" />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setZoomImage({ src: card.src, title: card.title })}
+                      aria-label={`${card.title}. ${t.tryIt.result.enlargeHint}`}
+                      className="px-3 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00B4D8] rounded-[12px]"
                     >
-                      {t.grades[result.predictedGrade].urgency}
-                    </span>
+                      <span className="block aspect-square w-full rounded-[12px] overflow-hidden bg-[#03045E]">
+                        <img
+                          src={card.src}
+                          alt={card.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover select-none transition-transform duration-500 hover:scale-105"
+                        />
+                      </span>
+                    </button>
+                    <p className="m-3 rounded-[10px] bg-pale/50 border-l-[3px] border-[#00B4D8] px-3 py-2 text-[12.5px] leading-[19px] text-body flex-1">
+                      {card.caption}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2 text-[12px] text-body" aria-hidden="true">
+                <span>{t.tryIt.result.legendLow}</span>
+                <span className="w-24 h-2 rounded-full bg-gradient-to-r from-[#0077B6] via-[#00B4D8] to-[#F59E0B]" />
+                <span>{t.tryIt.result.legendHigh}</span>
+              </div>
+            </section>
+
+            {/* ============================ WAKTU PEMROSESAN ============================ */}
+            <motion.section
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className="rounded-[20px] bg-surface border border-soft shadow-[0_10px_30px_rgba(3,4,94,0.06)] p-5 sm:p-6 space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="inline-flex items-center gap-2 text-[17px] font-bold text-ink">
+                  <Clock className="w-5 h-5 text-brand" />
+                  {t.tryIt.result.perfTitle}
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 items-stretch">
+                {[
+                  { label: t.tryIt.result.perfPreprocessing, ms: result.timings.preprocessingMs },
+                  { label: t.tryIt.result.perfFeatures, ms: result.timings.cnnFeaturesMs },
+                  { label: t.tryIt.result.perfGraphBuild, ms: result.timings.graphBuildingMs },
+                  { label: t.tryIt.result.perfGnnForward, ms: result.timings.gnnForwardMs },
+                  { label: t.tryIt.result.perfGradcam, ms: result.timings.gradcamMs },
+                  { label: t.tryIt.result.perfVisualization, ms: result.timings.visualizationMs },
+                ].map((metric) => (
+                  <div
+                    key={metric.label}
+                    className="rounded-[14px] bg-pale/35 border border-soft/80 px-3.5 py-3 flex flex-col justify-between gap-1 transition-all duration-200 hover:-translate-y-0.5 hover:bg-gradient-to-br hover:from-pale hover:via-[#DDF6FC] hover:to-surface dark:hover:from-[#183E61] dark:hover:via-[#142F4D] dark:hover:to-surface hover:border-[#00B4D8] hover:shadow-[0_10px_24px_rgba(0,180,216,0.24),inset_0_0_20px_rgba(0,180,216,0.16)]"
+                  >
+                    <p className="text-[11.5px] leading-[16px] font-medium text-body truncate" title={metric.label}>
+                      {metric.label}
+                    </p>
+                    <p className="font-mono tabular-nums text-[15px] xl:text-[16px] leading-[22px] font-bold text-ink whitespace-nowrap">
+                      {metric.ms.toFixed(2)} ms
+                    </p>
                   </div>
-                  <p className="text-[14px] leading-[23px] text-[#4A5568]">
-                    {t.grades[result.predictedGrade].recommendation}
+                ))}
+
+                <div className="col-span-2 sm:col-span-2 lg:col-span-1 rounded-[14px] bg-[#03045E] dark:bg-[#0077B6] text-white px-3.5 py-3 flex flex-col justify-between gap-1 shadow-[0_8px_22px_rgba(3,4,94,0.18)]">
+                  <p className="text-[11.5px] leading-[16px] font-medium text-[#CAF0F8] truncate">
+                    {t.tryIt.result.perfTotal}
+                  </p>
+                  <p className="font-mono tabular-nums text-[15px] xl:text-[16px] leading-[22px] font-bold whitespace-nowrap">
+                    {result.timings.totalMs.toFixed(2)} ms
                   </p>
                 </div>
-
-                <div className="flex flex-col gap-3 pt-1">
-                  <Button
-                    variant="primary"
-                    size="md"
-                    fullWidth
-                    disabled={downloadingPdf}
-                    onClick={() => void handleDownloadPdf()}
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>
-                      {downloadingPdf
-                        ? t.tryIt.result.downloadingPdf
-                        : t.tryIt.result.downloadPdf}
-                    </span>
-                  </Button>
-                  <Button variant="secondary" size="md" fullWidth onClick={handleReset}>
-                    <RefreshCw className="w-4 h-4" />
-                    <span>{t.tryIt.result.analyzeAnother}</span>
-                  </Button>
-                </div>
               </div>
+            </motion.section>
+
+            {/* ============================== LANGKAH LANJUTAN ============================== */}
+            <section
+              className={`rounded-[20px] border p-5 sm:p-6 space-y-4 ${
+                GRADE_STYLES[result.predictedGrade].card
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-[16px] font-bold text-ink">{t.tryIt.result.recommendationTitle}</h2>
+                <span
+                  className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${
+                    GRADE_STYLES[result.predictedGrade].text
+                  }`}
+                >
+                  <span className={`w-2.5 h-2.5 rounded-full ${GRADE_STYLES[result.predictedGrade].dot}`} />
+                  {t.grades[result.predictedGrade].urgency}
+                </span>
+              </div>
+              <p className="text-[15px] leading-[24px] text-ink/90">
+                {t.grades[result.predictedGrade].recommendation}
+              </p>
+            </section>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button
+                variant="primary"
+                size="lg"
+                className="sm:flex-1"
+                disabled={downloadingPdf}
+                onClick={() => void handleDownloadPdf()}
+              >
+                <Download className="w-4 h-4" />
+                <span>{downloadingPdf ? t.tryIt.result.downloadingPdf : t.tryIt.result.downloadPdf}</span>
+              </Button>
+              <Button variant="secondary" size="lg" className="sm:flex-1" onClick={handleReset}>
+                <RefreshCw className="w-4 h-4" />
+                <span>{t.tryIt.result.analyzeAnother}</span>
+              </Button>
             </div>
+
+            {/* Gambar diperbesar */}
+            <AnimatePresence>
+              {zoomImage && (
+                <motion.div
+                  key="zoom"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setZoomImage(null)}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={zoomImage.title}
+                  className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+                >
+                  <motion.div
+                    initial={{ scale: 0.92 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0.92 }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="relative max-w-[min(92vw,820px)] w-full"
+                  >
+                    <img
+                      src={zoomImage.src}
+                      alt={zoomImage.title}
+                      className="w-full max-h-[82vh] object-contain rounded-[16px] bg-[#03045E]"
+                    />
+                    <p className="mt-3 text-center text-[15px] font-semibold text-white">{zoomImage.title}</p>
+                    <button
+                      type="button"
+                      onClick={() => setZoomImage(null)}
+                      aria-label={t.tryIt.result.closeImage}
+                      className="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-white text-[#03045E] shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition-transform"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         )}
       </div>

@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Warna tetap (tidak berubah antara terang dan gelap) */
+  --color-navy: #03045E;
+  --color-primary: #0077B6;
+  --color-cyan-accent: #00B4D8;
+  --color-cyan-light: #90E0EF;
+  --color-cyan-pale: #CAF0F8;
+}
+
+/* Warna yang mengikuti mode terang atau gelap */
+:root {
+  --page: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #03045E;
+  --body: #4A5568;
+  --brand: #0077B6;
+  --pale: #CAF0F8;
+  --soft: #90E0EF;
+  color-scheme: light;
+}
+
+.dark {
+  --page: #0A1020;
+  --surface: #121B30;
+  --ink: #EAF4FB;
+  --body: #A9B8CC;
+  --brand: #48CAE4;
+  --pale: #163756;
+  --soft: #2A5878;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-brand: var(--brand);
+  --color-pale: var(--pale);
+  --color-soft: var(--soft);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: var(--ink);
+    background-color: var(--page);
+  }
+
+  body {
+    background-color: var(--page);
+    color: var(--ink);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Slider untuk kekuatan sorotan */
+input[type="range"].mildsight-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--soft);
+  outline: none;
+}
+
+input[type="range"].mildsight-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0077B6;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(3, 4, 94, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="range"].mildsight-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #00B4D8;
+}
+
+input[type="range"].mildsight-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0077B6;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(3, 4, 94, 0.25);
+  cursor: pointer;
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.animate-scan-sweep {
+  animation: scanSweep 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes floaty {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-floaty {
+  animation: floaty 6s ease-in-out infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2s ease-out infinite;
+}

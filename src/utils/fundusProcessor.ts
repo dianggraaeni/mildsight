@@ -31,6 +31,16 @@ export interface OperatingPoint {
   note_id: string;
 }
 
+export interface PerformanceTimings {
+  preprocessingMs: number;
+  cnnFeaturesMs: number;
+  graphBuildingMs: number;
+  gnnForwardMs: number;
+  gradcamMs: number;
+  visualizationMs: number;
+  totalMs: number;
+}
+
 export interface ScreeningAnalysisResult {
   sourceName: string;
   isSample: boolean;
@@ -38,6 +48,10 @@ export interface ScreeningAnalysisResult {
   preprocessedUrl: string;
   gradcamUrl: string;
   msclaUrl: string;
+  // Gambar utuh yang dirender langsung oleh model di server (tanpa diolah lagi di browser)
+  gradcamBlendUrl: string;
+  msclaBlendUrl: string;
+  graphRenderUrl: string;
   predictedGrade: DRGradeIndex;
   probabilities: [number, number, number, number, number];
   mildFlag: boolean; // mengikuti titik operasi terpilih (diisi oleh UI)
@@ -53,11 +67,12 @@ export interface ScreeningAnalysisResult {
   modelName: string;
   modelProvenance: string;
   latencyMs: number;
+  timings: PerformanceTimings;
   analyzedAt: string;
 }
 
 export class AnalysisApiError extends Error {
-  constructor(public kind: 'unreachable' | 'server', message: string) {
+  constructor(public kind: 'unreachable' | 'server' | 'not_retina', message: string) {
     super(message);
   }
 }
@@ -91,6 +106,9 @@ export async function analyzeFundusImage(
     } catch {
       /* abaikan */
     }
+    if (detail === 'NOT_RETINAL_IMAGE') {
+      throw new AnalysisApiError('not_retina', detail);
+    }
     throw new AnalysisApiError('server', detail || `HTTP ${resp.status}`);
   }
   const r = await resp.json();
@@ -102,6 +120,9 @@ export async function analyzeFundusImage(
     preprocessedUrl: r.images.preprocessed,
     gradcamUrl: r.images.gradcam,
     msclaUrl: r.images.mscla,
+    gradcamBlendUrl: r.images.gradcamBlend ?? r.images.gradcam,
+    msclaBlendUrl: r.images.msclaBlend ?? r.images.mscla,
+    graphRenderUrl: r.images.graphRender ?? r.images.preprocessed,
     predictedGrade: r.predictedGrade as DRGradeIndex,
     probabilities: r.probabilities,
     mildFlag: r.operatingPoints[def].mildFlag,
@@ -117,6 +138,15 @@ export async function analyzeFundusImage(
     modelName: r.model.name,
     modelProvenance: r.model.provenance,
     latencyMs: r.latencyMs,
+    timings: r.timings ?? {
+      preprocessingMs: 0,
+      cnnFeaturesMs: 0,
+      graphBuildingMs: 0,
+      gnnForwardMs: 0,
+      gradcamMs: 0,
+      visualizationMs: 0,
+      totalMs: r.latencyMs ?? 0,
+    },
     analyzedAt: new Date().toISOString(),
   };
 }

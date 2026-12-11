@@ -1,0 +1,8 @@
+{
+  "name": "MildSight",
+  "description": "AI-assisted diabetic retinopathy screening tool focused on earlier detection of Mild NPDR with explainable Grad-CAM, MS-CLA attention, and Graph Convolutional Network analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=2" />
+    <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png?v=2" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <title>MildSight: Kenali penyakit mata diabetes lebih dini.</title>
+    <meta
+      name="description"
+      content="MildSight membantu dokter membaca foto retina dan mengenali tanda awal penyakit mata akibat diabetes lebih cepat, agar pasien bisa dirujuk ke dokter mata tepat waktu. Unggah foto dan dapatkan hasil yang jelas dalam hitungan detik."
+    />
+    <meta property="og:title" content="MildSight: Kenali penyakit mata diabetes lebih dini." />
+    <meta
+      property="og:description"
+      content="MildSight membantu dokter membaca foto retina dan mengenali tanda awal penyakit mata akibat diabetes lebih cepat, agar pasien bisa dirujuk ke dokter mata tepat waktu. Unggah foto dan dapatkan hasil yang jelas dalam hitungan detik."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:image" content="/favicon.png" />
+    <meta name="twitter:card" content="summary" />
+    <script>
+      // Terapkan mode terang atau gelap sebelum halaman tampil agar tidak berkedip
+      (function () {
+        try {
+          var stored = localStorage.getItem('mildsight-theme');
+          var dark =
+            stored === 'dark' ||
+            (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+          var lang = localStorage.getItem('mildsight-lang');
+          if (lang === 'en' || lang === 'id') document.documentElement.lang = lang;
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-page text-ink antialiased selection:bg-soft selection:text-navy">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
