@@ -1,6 +1,6 @@
 {
   "default": "argmax",
-  "provenance": "Bobot: tahap C, APTOS fold 0 (dilatih ulang dengan resep final; checkpoint final 5 fold tidak tersimpan). Angka titik operasi: estimasi bersarang pada OOF APTOS 5 fold (n=3504), model berbeda dari bobot web, sehingga dapat bergeser. Bukan validasi klinis dan bukan hasil uji eksternal.",
+  "provenance": "Bobot: tahap C, APTOS 5 lipatan hasil latih ulang di Colab. Prediksi adalah rata-rata antar kelima model (ansambel lipatan); mode cepat memakai satu model. Angka titik operasi (recall, presisi, akurasi) adalah estimasi bersarang pada OOF APTOS 5 fold (n=3504) dari run Kaggle, sehingga dapat bergeser untuk bobot dan ansambel ini. Ambang tau belum dikalibrasi ulang untuk ansambel. Bukan validasi klinis dan bukan hasil uji eksternal.",
   "operating_points": {
     "argmax": {
       "tau": null,

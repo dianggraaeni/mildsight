@@ -4,7 +4,7 @@ Antarmuka web untuk penelitian *Optimalisasi Deteksi Mild Diabetic Retinopathy M
 Front-end React + Vite; inferensi model sungguhan lewat backend FastAPI (`backend/`).
 
 ## Menjalankan (demo lokal)
-1. Backend: lihat [`backend/README.md`](backend/README.md) (butuh `backend/weights/C_f0.pt`).
+1. Backend: lihat [`backend/README.md`](backend/README.md) (butuh bobot `C_f0.pt` sampai `C_f4.pt` di `backend/weights/`, minimal satu berkas).
 2. Front-end:
    ```bash
    npm install
