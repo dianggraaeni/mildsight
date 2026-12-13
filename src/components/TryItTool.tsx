@@ -232,7 +232,7 @@ export function TryItTool({
     if (!result || downloadingPdf) return;
     setDownloadingPdf(true);
     try {
-      await downloadScreeningPdfReport(result, t, language);
+      await downloadScreeningPdfReport(result, t, language, operatingKey);
     } finally {
       setDownloadingPdf(false);
     }
