@@ -127,7 +127,6 @@ export function TryItTool({
         setProgress(100);
         setActiveAnalyzeStage(4);
         setResult(computed);
-        setOperatingKey(computed.defaultOperatingPoint);
         setActiveTab('original');
         setOverlayOpacity(75);
         setSensitivityOpen(false);
@@ -225,6 +224,14 @@ export function TryItTool({
     setActiveAnalyzeStage(0);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
+    }
+  };
+
+  const handleSelectSensitivity = (key: OperatingKey) => {
+    if (operatingKey === key) {
+      setSensitivityOpen(false);
+    } else {
+      setOperatingKey(key);
     }
   };
 
@@ -386,7 +393,132 @@ export function TryItTool({
         {/*                          STATE 1: UPLOAD                          */}
         {/* ================================================================= */}
         {step === 'upload' && (
-          <div className="space-y-8">
+          <div className="space-y-6">
+            {/* Baris atas konsisten: Filter kepekaan peringatan di kiri atas */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-start">
+                <button
+                  type="button"
+                  onClick={() => setSensitivityOpen((prev) => !prev)}
+                  aria-expanded={sensitivityOpen}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border text-[13px] sm:text-[14px] font-semibold transition-all duration-200 cursor-pointer min-h-[40px] ${
+                    sensitivityOpen
+                      ? 'bg-pale border-[#0077B6] text-ink ring-2 ring-[#0077B6]/25'
+                      : 'bg-surface border-soft text-ink hover:bg-pale/50 hover:border-[#00B4D8]'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-4 h-4 text-brand shrink-0" />
+                  <span>
+                    {t.tryIt.result.operatingTitle}:{' '}
+                    <strong className="text-brand">
+                      {t.tryIt.result.operatingOptions[operatingKey].label}
+                    </strong>
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-body transition-transform duration-200 ${
+                      sensitivityOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <AnimatePresence initial={false}>
+                {sensitivityOpen && (
+                  <motion.div
+                    key="upload-sensitivity-filter"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
+                    className="overflow-hidden"
+                  >
+                    <div className="rounded-[16px] bg-pale/35 border border-soft p-4 sm:p-5 space-y-3.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <h2 className="text-[14px] font-bold text-ink">
+                            {t.tryIt.result.operatingTitle}
+                          </h2>
+                          <p className="text-[13px] leading-[20px] text-body">
+                            {t.tryIt.result.operatingHelp}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSensitivityOpen(false)}
+                          aria-label={t.tryIt.result.closeImage}
+                          className="w-8 h-8 rounded-[8px] inline-flex items-center justify-center text-body hover:text-ink hover:bg-surface/80 transition-colors cursor-pointer shrink-0"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div role="radiogroup" className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {(['argmax', 'sens85', 'sens90'] as OperatingKey[]).map((key) => {
+                          const opt = t.tryIt.result.operatingOptions[key];
+                          const active = operatingKey === key;
+                          const activeStyles: Record<OperatingKey, string> = {
+                            argmax: 'bg-[#0077B6] border-[#0077B6] text-white shadow-md',
+                            sens85: 'bg-amber-500 border-amber-500 text-white shadow-md',
+                            sens90: 'bg-red-600 border-red-600 text-white shadow-md',
+                          };
+                          const stats: Record<OperatingKey, { recall: number; precision: number }> = {
+                            argmax: { recall: 70, precision: 70 },
+                            sens85: { recall: 85, precision: 51 },
+                            sens90: { recall: 87, precision: 50 },
+                          };
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              role="radio"
+                              aria-checked={active}
+                              onClick={() => handleSelectSensitivity(key)}
+                              className={`text-left rounded-[12px] border px-3.5 py-3 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 ${
+                                active
+                                  ? activeStyles[key]
+                                  : 'bg-surface/85 border-soft text-ink hover:bg-surface hover:border-[#00B4D8]'
+                              }`}
+                            >
+                              <span className="block text-[14px] font-bold">{opt.label}</span>
+                              <span
+                                className={`block mt-1 text-[12px] leading-[18px] ${
+                                  active ? 'text-white/90' : 'text-body'
+                                }`}
+                              >
+                                {t.tryIt.result.operatingRecall}:{' '}
+                                <strong className={active ? 'text-white' : 'text-ink'}>
+                                  {stats[key].recall}%
+                                </strong>
+                              </span>
+                              <span
+                                className={`block text-[12px] leading-[18px] ${
+                                  active ? 'text-white/90' : 'text-body'
+                                }`}
+                              >
+                                {t.tryIt.result.operatingPrecision}:{' '}
+                                <strong className={active ? 'text-white' : 'text-ink'}>
+                                  {stats[key].precision}%
+                                </strong>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="rounded-[10px] bg-surface/80 border border-soft/70 px-3.5 py-2.5 space-y-0.5">
+                        <p className="text-[13px] leading-[19px] font-medium text-ink">
+                          {t.tryIt.result.operatingOptions[operatingKey].note}
+                        </p>
+                        <p className="text-[12px] leading-[18px] text-body">
+                          {t.tryIt.result.operatingSource}
+                        </p>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             {/* Main Dropzone Card supporting Empty, Hover, Error, Filled states */}
             <div
               onDragOver={(e) => {
@@ -828,7 +960,7 @@ export function TryItTool({
                               type="button"
                               role="radio"
                               aria-checked={active}
-                              onClick={() => setOperatingKey(key)}
+                              onClick={() => handleSelectSensitivity(key)}
                               className={`text-left rounded-[12px] border px-3.5 py-3 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 ${
                                 active
                                   ? activeStyles[key]

@@ -280,7 +280,7 @@ export const translations: Record<Language, TranslationContent> = {
     hero: {
       headline: 'Spot early diabetic eye disease sooner.',
       subheadline:
-        'MildSight helps your team review retinal photos with confidence, so patients with early signs reach an eye specialist on time.',
+        'MildSight helps medical teams analyze retinal photos more accurately, so patients showing early signs of eye disease can be referred to an eye specialist promptly.',
       ctaPrimary: 'Try it now',
       ctaSecondary: 'See how it works',
       slideHint: 'Tap the image to see what MildSight shows',
@@ -592,7 +592,7 @@ export const translations: Record<Language, TranslationContent> = {
     hero: {
       headline: 'Kenali penyakit mata diabetes lebih dini.',
       subheadline:
-        'MildSight membantu tim Anda membaca foto retina dengan lebih percaya diri, agar pasien dengan tanda awal sampai ke dokter mata tepat waktu.',
+        'MildSight membantu tim medis menganalisis foto retina dengan lebih akurat, sehingga pasien yang menunjukkan tanda-tanda awal gangguan mata dapat segera dirujuk ke dokter spesialis mata.',
       ctaPrimary: 'Coba sekarang',
       ctaSecondary: 'Lihat cara kerja',
       slideHint: 'Ketuk gambar untuk melihat tampilan MildSight',
