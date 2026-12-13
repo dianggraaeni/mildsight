@@ -129,7 +129,7 @@ export async function analyzeFundusImage(
   return {
     sourceName,
     isSample: Boolean(sampleCase),
-    originalUrl: isTiff && r.images.original ? r.images.original : imageUrl,
+    originalUrl: isTiff ? (r.images.original ?? r.images.preprocessed) : imageUrl,
     preprocessedUrl: r.images.preprocessed,
     gradcamUrl: r.images.gradcam,
     msclaUrl: r.images.mscla,

@@ -331,7 +331,7 @@ export const translations: Record<Language, TranslationContent> = {
         {
           number: '01',
           title: 'Upload a retinal photo',
-          description: 'Add a color retinal photo in JPG, PNG, or TIFF format, or start with one of our sample photos.',
+          description: 'Add a color retinal photo in JPG, PNG, or TIF format, or start with one of our sample photos.',
         },
         {
           number: '02',
@@ -379,8 +379,8 @@ export const translations: Record<Language, TranslationContent> = {
         dropHoverTitle: 'Release to add the photo',
         dropSub: 'or choose a file from your device',
         browseButton: 'Choose photo',
-        formatsNote: 'JPG, PNG, or TIFF, up to 10 MB',
-        errorInvalidType: 'This file type is not supported. Please upload a JPG, PNG, or TIFF retinal photo.',
+        formatsNote: 'JPG, PNG, or TIF, up to 10 MB',
+        errorInvalidType: 'This file type is not supported. Please upload a JPG, PNG, or TIF retinal photo.',
         errorTooLarge: 'This file is larger than 10 MB. Please choose a smaller photo.',
         errorNotRetina:
           'This image does not appear to be a retinal eye photo. Please upload a clear color retinal fundus photograph.',
@@ -643,7 +643,7 @@ export const translations: Record<Language, TranslationContent> = {
         {
           number: '01',
           title: 'Unggah foto retina',
-          description: 'Tambahkan foto retina berwarna berformat JPG, PNG, atau TIFF, atau mulai dengan salah satu foto contoh.',
+          description: 'Tambahkan foto retina berwarna berformat JPG, PNG, atau TIF, atau mulai dengan salah satu foto contoh.',
         },
         {
           number: '02',
@@ -691,8 +691,8 @@ export const translations: Record<Language, TranslationContent> = {
         dropHoverTitle: 'Lepas untuk menambahkan foto',
         dropSub: 'atau pilih berkas dari perangkat Anda',
         browseButton: 'Pilih foto',
-        formatsNote: 'JPG, PNG, atau TIFF, maksimal 10 MB',
-        errorInvalidType: 'Jenis berkas ini tidak didukung. Silakan unggah foto retina berformat JPG, PNG, atau TIFF.',
+        formatsNote: 'JPG, PNG, atau TIF, maksimal 10 MB',
+        errorInvalidType: 'Jenis berkas ini tidak didukung. Silakan unggah foto retina berformat JPG, PNG, atau TIF.',
         errorTooLarge: 'Ukuran berkas lebih dari 10 MB. Silakan pilih foto yang lebih kecil.',
         errorNotRetina:
           'Gambar ini tampaknya bukan foto retina mata. Silakan unggah foto fundus retina berwarna yang jelas.',
