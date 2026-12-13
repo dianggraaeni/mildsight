@@ -1,8 +1,8 @@
 # MildSight
 
-Sistem pendukung skrining Retinopati Diabetik (Diabetic Retinopathy) berbasis Deep Learning yang dirancang khusus untuk membantu deteksi dini tahap ringan (Mild NPDR). Proyek ini dikembangkan sebagai bagian dari penelitian *Optimalisasi Deteksi Mild Diabetic Retinopathy Menggunakan Pendekatan Hybrid CNN-GNN dengan Multitask Learning* di Institut Teknologi Sepuluh Nopember (ITS).
+Sistem pendukung skrining Retinopati Diabetik (*Diabetic Retinopathy*) berbasis Deep Learning yang dirancang untuk membantu deteksi dini pada tahap ringan (*Mild NPDR*). Proyek ini dikembangkan sebagai implementasi dari penelitian *Optimalisasi Deteksi Mild Diabetic Retinopathy Menggunakan Pendekatan Hybrid CNN-GNN dengan Multitask Learning* di Institut Teknologi Sepuluh Nopember (ITS).
 
-Antarmuka web dibangun menggunakan React, TypeScript, Vite, dan Tailwind CSS, sedangkan proses inferensi dijalankan secara lokal melalui backend FastAPI dan PyTorch.
+Antarmuka web dibangun menggunakan React, TypeScript, Vite, dan Tailwind CSS, sedangkan proses inferensi dijalankan melalui layanan backend FastAPI dan PyTorch.
 
 ## Daftar Isi
 
@@ -12,40 +12,40 @@ Antarmuka web dibangun menggunakan React, TypeScript, Vite, dan Tailwind CSS, se
 - [Instalasi dan Menjalankan Aplikasi](#instalasi-dan-menjalankan-aplikasi)
 - [Pengujian Aplikasi](#pengujian-aplikasi)
 - [Menghentikan Aplikasi](#menghentikan-aplikasi)
-- [Troubleshooting](#troubleshooting)
+- [Pemecahan Masalah](#pemecahan-masalah)
 - [Pengembang](#pengembang)
 
 ---
 
 ## Fitur Utama
 
-- **Multi-Task Learning (Ansambel 5 Lipatan)**: Menggabungkan klasifikasi 5 tingkat keparahan (Tanpa Retinopati, Ringan, Sedang, Berat, Lanjut) dengan cabang biner khusus untuk mendeteksi tahap ringan (Mild vs Non-Mild). Prediksi dihitung dari rata-rata 5 model (`C_f0.pt` hingga `C_f4.pt`) dengan Test-Time Augmentation (TTA).
-- **Pengaturan Kepekaan Peringatan**: Mendukung tiga titik operasi (*Seimbang*, *Peka*, dan *Sangat peka*) sesuai kebutuhan skrining.
-- **Visualisasi Interpretabilitas Asli Model**: Menampilkan foto asli, hasil pra-pemrosesan (`384 x 384 RGB`), peta panas Grad-CAM, peta perhatian MS-CLA, dan struktur graf kNN-8 yang dirender langsung oleh backend.
-- **Validasi Citra Fundus Otomatis**: Memeriksa gambar masukan sebelum inferensi untuk menolak berkas yang bukan foto fundus retina berwarna.
-- **Pemantauan Waktu Pemrosesan**: Mengukur dan menampilkan durasi eksekusi aktual untuk setiap tahap (persiapan foto, ekstraksi fitur CNN, pembentukan graf, inferensi GNN, Grad-CAM, visualisasi gambar, dan total waktu).
-- **Ekspor Laporan PDF**: Menghasilkan ringkasan hasil skrining satu halaman berformat PDF yang memuat foto asli, visualisasi area perhatian, probabilitas per tingkat, waktu pemrosesan, dan langkah tindak lanjut yang disarankan.
-- **Antarmuka Ramah Klinisi**: Mendukung dwibahasa (Indonesia dan Inggris), mode tampilan terang dan gelap, serta tata letak responsif untuk desktop maupun perangkat seluler.
+- **Multi-Task Learning (Ansambel 5 Lipatan)**: Mengintegrasikan klasifikasi lima tingkat keparahan (*No DR*, *Mild*, *Moderate*, *Severe*, dan *Proliferative DR*) dengan cabang klasifikasi biner khusus untuk mendeteksi tahap ringan (*Mild* vs *Non-Mild*). Prediksi akhir dihitung dari rata-rata probabilitas lima model (`C_f0.pt` hingga `C_f4.pt`) dengan *Test-Time Augmentation* (TTA).
+- **Pengaturan Kepekaan Peringatan**: Menyediakan tiga titik operasi (*Seimbang*, *Peka*, dan *Sangat peka*) untuk menyesuaikan sensitivitas peringatan tahap ringan sesuai kebutuhan skrining.
+- **Visualisasi Interpretabilitas Model**: Menampilkan citra asli, hasil pra-pemrosesan (`384 x 384 RGB`), peta aktivasi Grad-CAM, peta perhatian MS-CLA, dan struktur graf kNN-8 yang dirender langsung oleh backend.
+- **Validasi Citra Fundus Otomatis**: Memverifikasi karakteristik citra masukan sebelum inferensi guna menolak berkas yang bukan merupakan foto fundus retina berwarna.
+- **Pemantauan Waktu Pemrosesan**: Mengukur dan menampilkan durasi eksekusi aktual untuk setiap tahapan pipeline (persiapan foto, ekstraksi fitur CNN, pembentukan graf, inferensi GNN, Grad-CAM, visualisasi, serta total waktu).
+- **Ekspor Laporan PDF**: Menghasilkan dokumen ringkasan hasil skrining satu halaman berformat PDF yang memuat citra retina, peta perhatian, distribusi keyakinan per kelas, waktu pemrosesan, dan rekomendasi tindak lanjut.
+- **Antarmuka Dwibahasa dan Adaptif**: Mendukung Bahasa Indonesia dan Bahasa Inggris, mode tampilan terang dan gelap, serta tata letak responsif untuk perangkat desktop maupun seluler.
 
 ---
 
 ## Arsitektur Model
 
-Pipeline inferensi backend menggunakan arsitektur **VGG19 + MS-CLA + kNN-8 GCN + Head Biner Mild (MTL)** tahap C:
+Pipeline inferensi menggunakan arsitektur **VGG19 + MS-CLA + kNN-8 GCN + Head Biner Mild (MTL)** tahap C:
 
-1. **Pra-pemrosesan**: Pemotongan tepi hitam otomatis (*auto-crop*), *padding* persegi, konversi ke `384 x 384 RGB`, dan normalisasi ImageNet (tanpa CLAHE/LAB, identik dengan pelatihan).
-2. **Backbone CNN (VGG19)**: Mengekstraksi peta fitur multi-resolusi (`F3`, `F4`, `F5`).
-3. **MS-CLA (Multi-Scale Cross-Lesion Attention)**: Memfokuskan perhatian pada kandidat lesi kecil seperti mikroaneurisma di sekitar makula.
-4. **kNN-8 GCN (Graph Convolutional Network)**: Memodelkan keterkaitan spasial antar-node fitur (`24 x 24 = 576` node) menggunakan graf ketetanggaan kosinus.
-5. **Keluaran Ganda**: Memprediksi distribusi probabilitas 5 kelas ICDR dan skor biner tahap ringan.
+1. **Pra-pemrosesan**: Pemotongan tepi hitam otomatis (*auto-crop*), *padding* persegi, konversi resolusi ke `384 x 384 RGB`, dan normalisasi ImageNet.
+2. **Ekstraksi Fitur (VGG19)**: Mengekstraksi peta fitur spasial multi-resolusi (`F3`, `F4`, `F5`).
+3. **MS-CLA (*Multi-Scale Cross-Lesion Attention*)**: Memfokuskan pembobotan perhatian pada kandidat lesi mikro seperti mikroaneurisma di sekitar area makula.
+4. **kNN-8 GCN (*Graph Convolutional Network*)**: Memodelkan hubungan spasial antar-region fitur (`24 x 24 = 576` node) menggunakan graf ketetanggaan kemiripan kosinus.
+5. **Keluaran Ganda**: Menghasilkan distribusi probabilitas lima kelas keparahan serta skor biner indikasi tahap ringan.
 
-Detail teknis lebih lanjut mengenai endpoint dan parameter backend tersedia di [`backend/README.md`](backend/README.md).
+Dokumentasi teknis mengenai endpoint API dan konfigurasi backend tersedia pada [`backend/README.md`](backend/README.md).
 
 ---
 
 ## Prasyarat
 
-Pastikan perangkat lunak berikut sudah terpasang di sistem Anda:
+Pastikan perangkat lunak berikut telah terpasang pada sistem Anda:
 
 - **Python** versi 3.10 atau lebih baru
 - **Node.js** versi 18 atau lebih baru (beserta `npm`)
@@ -55,22 +55,22 @@ Pastikan perangkat lunak berikut sudah terpasang di sistem Anda:
 
 ## Instalasi dan Menjalankan Aplikasi
 
-Aplikasi terdiri dari dua layanan yang dijalankan bersamaan: **Backend (FastAPI, port `8000`)** dan **Frontend (Vite, port `3000`)**.
+Aplikasi ini terdiri atas dua komponen yang dijalankan secara bersamaan: **Backend** (FastAPI pada port `8000`) dan **Frontend** (Vite pada port `3000`).
 
-### 1. Clone Repository
+### 1. Kloning Repository
 
 ```bash
 git clone https://github.com/dianggraaeni/mildsight.git
 cd mildsight
 ```
 
-### 2. Siapkan Bobot Model
+### 2. Penyiapan Bobot Model
 
-Letakkan berkas bobot model tahap C (`C_f0.pt` sampai `C_f4.pt`, sekitar 78 MB per berkas) ke dalam direktori `backend/weights/`.
+Tempatkan berkas bobot model tahap C (`C_f0.pt` hingga `C_f4.pt`, berukuran sekitar 78 MB per berkas) ke dalam direktori `backend/weights/`.
 
-- Jika kelima berkas tersedia, backend otomatis menjalankan ansambel 5 lipatan.
-- Satu berkas bobot saja tetap dapat berjalan dengan baik.
-- Bobot tidak disertakan di dalam repository Git (lihat `.gitignore`) dan dapat diunduh dari `[ISI TAUTAN RELEASES ATAU DRIVE]`.
+- Apabila kelima berkas tersedia, backend secara otomatis menjalankan inferensi ansambel lima lipatan.
+- Backend tetap dapat beroperasi meskipun hanya satu berkas bobot yang tersedia.
+- Berkas bobot tidak disertakan dalam repository Git (tercantum pada `.gitignore`) dan dapat diunduh melalui `[ISI TAUTAN RELEASES ATAU DRIVE]`.
 
 Verifikasi keberadaan berkas bobot:
 
@@ -84,14 +84,14 @@ Get-ChildItem backend\weights\*.pt
 ls -lh backend/weights/*.pt
 ```
 
-### 3. Jalankan Backend (Terminal 1)
+### 3. Menjalankan Backend (Terminal 1)
 
 ```bash
 cd backend
 python -m venv .venv
 ```
 
-Aktifkan virtual environment, pasang dependensi, lalu jalankan server:
+Aktifkan *virtual environment*, pasang dependensi, dan jalankan server:
 
 ```powershell
 # Windows (PowerShell)
@@ -107,9 +107,9 @@ pip install -r requirements.txt
 uvicorn app:app --port 8000
 ```
 
-Verifikasi backend aktif dengan membuka `http://127.0.0.1:8000/api/health`. Respons yang diharapkan menampilkan `"status": "ok"`, `"checkpoint_found": true`, serta daftar berkas pada `"checkpoints"`.
+Pastikan layanan berjalan dengan mengakses `http://127.0.0.1:8000/api/health`. Respons normal akan menampilkan `"status": "ok"`, `"checkpoint_found": true`, serta daftar berkas pada `"checkpoints"`.
 
-### 4. Jalankan Frontend (Terminal 2)
+### 4. Menjalankan Frontend (Terminal 2)
 
 Buka terminal baru pada direktori utama repository (`mildsight/`):
 
@@ -118,7 +118,7 @@ npm install
 npm run dev
 ```
 
-Frontend akan berjalan di `http://localhost:3000` dan otomatis meneruskan permintaan `/api/*` ke backend di `http://127.0.0.1:8000`.
+Aplikasi web dapat diakses melalui `http://localhost:3000`. Seluruh permintaan ke `/api/*` otomatis diteruskan oleh Vite ke server backend di `http://127.0.0.1:8000`.
 
 ---
 
@@ -126,35 +126,34 @@ Frontend akan berjalan di `http://localhost:3000` dan otomatis meneruskan permin
 
 ### Melalui Antarmuka Web
 
-1. Buka `http://localhost:3000` di browser.
-2. Klik tombol **Coba sekarang** untuk masuk ke halaman skrining retina.
-3. Unggah foto fundus retina berwarna (JPG atau PNG, maksimal 10 MB), atau pilih salah satu dari tiga foto contoh yang tersedia.
+1. Buka `http://localhost:3000` pada peramban.
+2. Pilih tombol **Coba sekarang** untuk membuka halaman skrining retina.
+3. Unggah citra fundus retina berwarna berformat JPG atau PNG (ukuran maksimal 10 MB), atau pilih salah satu dari tiga citra contoh yang tersedia.
 4. Tinjau hasil analisis yang ditampilkan:
-   - **Lapisan Gambar**: Foto asli, foto pra-pemrosesan, Grad-CAM (area perhatian), MS-CLA (detail halus), dan peta graf kNN-8.
-   - **Kesimpulan**: Ringkasan hasil dan kesesuaian antara kedua cabang penilaian.
-   - **Tingkat Keparahan & Peringatan Tahap Ringan**: Distribusi keyakinan 5 kelas serta indikator khusus tahap ringan yang dapat disesuaikan kepekaannya.
-   - **Waktu Pemrosesan**: Durasi eksekusi aktual per tahap hingga total waktu.
-   - **Laporan PDF**: Klik **Unduh laporan (PDF)** untuk menyimpan ringkasan skrining.
+   - **Visualisasi Lapisan Citra**: Foto asli, foto pra-pemrosesan, peta aktivasi Grad-CAM, peta perhatian MS-CLA, dan struktur graf kNN-8.
+   - **Ringkasan dan Klasifikasi**: Hasil kesimpulan, distribusi keyakinan lima tingkat keparahan, serta indikator peringatan tahap ringan beserta pengaturan kepekaannya.
+   - **Waktu Pemrosesan**: Rincian durasi eksekusi per tahap dan total waktu pemrosesan.
+   - **Ekspor Laporan**: Pilih **Unduh laporan (PDF)** untuk menyimpan ringkasan hasil skrining.
 
 ### Melalui Endpoint API
 
-- `GET /api/health` — Memeriksa status server, ketersediaan bobot, dan jumlah model dalam ansambel (`ensemble_size`).
-- `POST /api/predict` — Menerima `multipart/form-data` dengan field `file`. Tambahkan query `?fast=true` untuk inferensi cepat menggunakan model pertama saja (`C_f0.pt`).
+- `GET /api/health` — Memeriksa status layanan, ketersediaan berkas bobot, daftar checkpoint aktif, dan ukuran ansambel (`ensemble_size`).
+- `POST /api/predict` — Menerima berkas citra melalui `multipart/form-data` (field `file`). Tambahkan parameter query `?fast=true` untuk menjalankan inferensi cepat menggunakan satu model saja (`C_f0.pt`).
 
 ---
 
 ## Menghentikan Aplikasi
 
-Tekan `Ctrl + C` pada masing-masing terminal (Backend dan Frontend) untuk menghentikan server.
+Tekan `Ctrl + C` pada masing-masing jendela terminal (Backend dan Frontend) untuk menghentikan layanan.
 
 ---
 
-## Troubleshooting
+## Pemecahan Masalah
 
-- **Backend tidak dapat dijangkau dari web**: Pastikan terminal backend sudah berjalan di port `8000` dan `http://127.0.0.1:8000/api/health` dapat diakses sebelum memulai analisis di frontend.
-- **Pesan bobot tidak ditemukan (HTTP 503)**: Pastikan minimal satu berkas `C_f*.pt` berada di `backend/weights/`, atau atur environment variable `MILDSIGHT_CKPT` ke lokasi berkas `.pt` (pisahkan beberapa path dengan `;`).
-- **Port `8000` atau `3000` sudah digunakan**: Hentikan proses lama yang memakai port tersebut, atau jalankan `uvicorn app:app --port <port_baru>` dan sesuaikan target proxy `/api` pada [`vite.config.ts`](vite.config.ts).
-- **Foto ditolak oleh sistem**: Sistem secara otomatis menolak gambar yang tidak menyerupai foto fundus retina berwarna (misalnya dokumen, tangkapan layar, atau palet warna). Pastikan gambar yang diunggah adalah foto retina berwarna dengan resolusi minimal `256 px`.
+- **Layanan backend tidak terjangkau**: Pastikan server `uvicorn` telah aktif pada port `8000` dan `http://127.0.0.1:8000/api/health` memberikan respons sebelum melakukan analisis pada antarmuka web.
+- **Kesalahan bobot tidak ditemukan (HTTP 503)**: Pastikan minimal satu berkas `C_f*.pt` terdapat di dalam `backend/weights/`, atau tetapkan variabel lingkungan `MILDSIGHT_CKPT` menuju lokasi berkas `.pt` (pisahkan beberapa path menggunakan `;`).
+- **Konflik port `8000` atau `3000`**: Hentikan proses lain yang sedang menggunakan port terkait, atau jalankan backend pada port alternatif dengan `uvicorn app:app --port <port_baru>` dan sesuaikan konfigurasi proxy `/api` di [`vite.config.ts`](vite.config.ts).
+- **Citra masukan ditolak**: Sistem secara otomatis menolak berkas gambar yang tidak memenuhi karakteristik foto fundus retina berwarna. Pastikan citra yang diunggah merupakan foto fundus retina yang jelas dengan resolusi sisi terpendek minimal `256 px`.
 
 ---
 
