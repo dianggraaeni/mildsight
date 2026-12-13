@@ -11,6 +11,36 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number
+) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) {
+    ctx.drawImage(img, dx, dy, dw, dh);
+    return;
+  }
+  const srcRatio = iw / ih;
+  const dstRatio = dw / dh;
+  let sx = 0;
+  let sy = 0;
+  let sw = iw;
+  let sh = ih;
+  if (srcRatio > dstRatio) {
+    sw = ih * dstRatio;
+    sx = (iw - sw) / 2;
+  } else if (srcRatio < dstRatio) {
+    sh = iw / dstRatio;
+    sy = (ih - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
 function wrapText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -653,7 +683,7 @@ export async function downloadScreeningPdfReport(
     ctx2.fillStyle = '#03045E';
     ctx2.fillRect(x + 16, r1Y + 44, r1ImgSize, r1ImgSize);
     if (imgObj) {
-      ctx2.drawImage(imgObj, x + 16, r1Y + 44, r1ImgSize, r1ImgSize);
+      drawImageCover(ctx2, imgObj, x + 16, r1Y + 44, r1ImgSize, r1ImgSize);
     }
 
     ctx2.fillStyle = '#F0FAFD';
@@ -696,7 +726,7 @@ export async function downloadScreeningPdfReport(
     ctx2.fillStyle = '#03045E';
     ctx2.fillRect(imgX, r2Y + 46, r2ImgSize, r2ImgSize);
     if (imgObj) {
-      ctx2.drawImage(imgObj, imgX, r2Y + 46, r2ImgSize, r2ImgSize);
+      drawImageCover(ctx2, imgObj, imgX, r2Y + 46, r2ImgSize, r2ImgSize);
     }
 
     ctx2.fillStyle = '#F0FAFD';
