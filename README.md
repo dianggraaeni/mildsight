@@ -13,7 +13,6 @@ Antarmuka web dibangun menggunakan React, TypeScript, Vite, dan Tailwind CSS, se
 - [Pengujian Aplikasi](#pengujian-aplikasi)
 - [Menghentikan Aplikasi](#menghentikan-aplikasi)
 - [Troubleshooting](#troubleshooting)
-- [Keterbatasan dan Catatan Klinis](#keterbatasan-dan-catatan-klinis)
 - [Pengembang](#pengembang)
 
 ---
@@ -156,14 +155,6 @@ Tekan `Ctrl + C` pada masing-masing terminal (Backend dan Frontend) untuk menghe
 - **Pesan bobot tidak ditemukan (HTTP 503)**: Pastikan minimal satu berkas `C_f*.pt` berada di `backend/weights/`, atau atur environment variable `MILDSIGHT_CKPT` ke lokasi berkas `.pt` (pisahkan beberapa path dengan `;`).
 - **Port `8000` atau `3000` sudah digunakan**: Hentikan proses lama yang memakai port tersebut, atau jalankan `uvicorn app:app --port <port_baru>` dan sesuaikan target proxy `/api` pada [`vite.config.ts`](vite.config.ts).
 - **Foto ditolak oleh sistem**: Sistem secara otomatis menolak gambar yang tidak menyerupai foto fundus retina berwarna (misalnya dokumen, tangkapan layar, atau palet warna). Pastikan gambar yang diunggah adalah foto retina berwarna dengan resolusi minimal `256 px`.
-
----
-
-## Keterbatasan dan Catatan Klinis
-
-- Prototipe ini ditujukan untuk keperluan riset dan bantuan skrining, **bukan alat diagnosis medis** dan belum melalui validasi klinis. Setiap hasil harus dikonfirmasi oleh dokter spesialis mata.
-- Model dilatih menggunakan dataset APTOS 2019; performa dapat menurun pada kamera atau domain citra yang berbeda (seperti DDR, IDRiD, atau Messidor-2).
-- Ambang titik operasi (`tau`) pada `operating_points.json` merupakan estimasi out-of-fold dari run pelatihan dan belum dikalibrasi ulang khusus untuk ansambel.
 
 ---
 
