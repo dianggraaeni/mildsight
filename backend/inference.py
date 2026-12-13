@@ -70,16 +70,26 @@ def _is_retinal_fundus(rgb: np.ndarray) -> bool:
     return True
 
 
-def preprocess(data: bytes):
+def _decode_rgb(data: bytes) -> np.ndarray:
     arr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-    if arr is None: raise ValueError("Berkas bukan gambar yang dapat dibaca.")
-    rgb = arr[..., ::-1].copy(); h0, w0 = rgb.shape[:2]
+    if arr is not None:
+        return arr[..., ::-1].copy()
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        return np.array(im, dtype=np.uint8)
+    except Exception:
+        raise ValueError("Berkas bukan gambar yang dapat dibaca.")
+
+
+def preprocess(data: bytes):
+    rgb = _decode_rgb(data); h0, w0 = rgb.shape[:2]
     if not _is_retinal_fundus(rgb):
         raise ValueError("NOT_RETINAL_IMAGE")
     fg = float((cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY) > CROP_THR).mean())
     im = cv2.resize(crop_pad(rgb), (768, 768), interpolation=cv2.INTER_AREA); im = cv2.resize(im, (RES, RES), interpolation=cv2.INTER_AREA)
     x = (im.astype(np.float32) / 255 - MEAN) / STD
-    return im, torch.from_numpy(x.transpose(2, 0, 1)).unsqueeze(0), dict(width=w0, height=h0, foreground_fraction=fg)
+    return rgb, im, torch.from_numpy(x.transpose(2, 0, 1)).unsqueeze(0), dict(width=w0, height=h0, foreground_fraction=fg)
 
 
 def _png_uri(rgba):
@@ -207,7 +217,7 @@ class Predictor:
     def analyze(self, data: bytes, fast: bool = False):
         t0 = time.perf_counter()
         t_pre0 = time.perf_counter()
-        im, x, info = preprocess(data); x = x.to(self.device); warnings = []
+        rgb_orig, im, x, info = preprocess(data); x = x.to(self.device); warnings = []
         t_pre = (time.perf_counter() - t_pre0) * 1000.0
         if min(info["width"], info["height"]) < 256: warnings.append("low_resolution")
         if info["foreground_fraction"] < 0.15: warnings.append("no_clear_retina")
@@ -220,7 +230,14 @@ class Predictor:
         cam = _heat_rgba(ex["cam"], ret_full)
         mscla = cv2.GaussianBlur(np.linalg.norm(ex["zm"], axis=0), (0, 0), 0.8); mscla = _heat_rgba(mscla, ret_full)
         nodes, edges = self._graph(ex["zg"], ex["Am"], ret_grid)
+        oh, ow = rgb_orig.shape[:2]
+        if max(oh, ow) > 1024:
+            sc = 1024.0 / max(oh, ow)
+            orig_vis = cv2.resize(rgb_orig, (max(1, int(ow * sc)), max(1, int(oh * sc))), interpolation=cv2.INTER_AREA)
+        else:
+            orig_vis = rgb_orig
         imgs = dict(
+            original=_jpg_uri(orig_vis, q=92),
             preprocessed=_jpg_uri(im), gradcam=_png_uri(cam), mscla=_png_uri(mscla),
             gradcamBlend=_jpg_uri(_blend(im, cam)), msclaBlend=_jpg_uri(_blend(im, mscla)),
             graphRender=_jpg_uri(_graph_render(im, nodes, edges)),

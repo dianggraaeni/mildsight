@@ -89,8 +89,15 @@ export async function analyzeFundusImage(
   sampleCase?: SampleCase
 ): Promise<ScreeningAnalysisResult> {
   const blob = await (await fetch(imageUrl)).blob();
+  const isTiff =
+    /\.tiff?$/i.test(sourceName) || blob.type === 'image/tiff' || blob.type === 'image/x-tiff';
   const form = new FormData();
-  form.append('file', new File([blob], sourceName || 'fundus', { type: blob.type || 'image/jpeg' }));
+  form.append(
+    'file',
+    new File([blob], sourceName || 'fundus', {
+      type: blob.type || (isTiff ? 'image/tiff' : 'image/jpeg'),
+    })
+  );
 
   let resp: Response;
   try {
@@ -122,7 +129,7 @@ export async function analyzeFundusImage(
   return {
     sourceName,
     isSample: Boolean(sampleCase),
-    originalUrl: imageUrl,
+    originalUrl: isTiff && r.images.original ? r.images.original : imageUrl,
     preprocessedUrl: r.images.preprocessed,
     gradcamUrl: r.images.gradcam,
     msclaUrl: r.images.mscla,

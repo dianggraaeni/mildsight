@@ -76,6 +76,7 @@ export function TryItTool({
   const [overlayOpacity, setOverlayOpacity] = useState<number>(75);
   const [sensitivityOpen, setSensitivityOpen] = useState<boolean>(false);
   const [zoomImage, setZoomImage] = useState<{ src: string; title: string } | null>(null);
+  const [previewError, setPreviewError] = useState<boolean>(false);
   const [downloadingPdf, setDownloadingPdf] = useState<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -158,7 +159,9 @@ export function TryItTool({
 
   const validateAndLoadFile = useCallback(
     (file: File, autoAnalyze = false) => {
-      const isValidType = file.type === 'image/jpeg' || file.type === 'image/png';
+      const validMimeTypes = ['image/jpeg', 'image/png', 'image/tiff', 'image/x-tiff'];
+      const hasValidExt = /\.(jpe?g|png|tiff?)$/i.test(file.name);
+      const isValidType = validMimeTypes.includes(file.type) || hasValidExt;
       if (!isValidType) {
         setDropState('error');
         setErrorMsg(t.tryIt.upload.errorInvalidType);
@@ -177,6 +180,7 @@ export function TryItTool({
       setSelectedImageUrl(objUrl);
       setSelectedFileName(file.name);
       setSelectedSample(undefined);
+      setPreviewError(false);
       setErrorMsg(null);
       setDropState('filled');
 
@@ -200,6 +204,7 @@ export function TryItTool({
     setSelectedImageUrl(sample.imageUrl);
     setSelectedFileName(language === 'id' ? sample.titleId : sample.titleEn);
     setSelectedSample(sample);
+    setPreviewError(false);
     setErrorMsg(null);
     setDropState('filled');
     void runAnalysisPipeline(
@@ -217,6 +222,7 @@ export function TryItTool({
     setSelectedImageUrl(null);
     setSelectedFileName('');
     setSelectedSample(undefined);
+    setPreviewError(false);
     setResult(null);
     setSensitivityOpen(false);
     setZoomImage(null);
@@ -552,7 +558,7 @@ export function TryItTool({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png"
+                accept="image/jpeg,image/png,image/tiff,.tif,.tiff"
                 className="hidden"
                 onChange={(e) => {
                   const picked = e.target.files?.[0];
@@ -563,13 +569,23 @@ export function TryItTool({
               {dropState === 'filled' && selectedImageUrl ? (
                 /* Filled state preview before starting analysis */
                 <div className="flex flex-col md:flex-row items-center gap-6 sm:gap-8">
-                  <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-[16px] overflow-hidden bg-[#03045E] border border-soft shrink-0">
-                    <img
-                      src={selectedImageUrl}
-                      alt={selectedFileName}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-[16px] overflow-hidden bg-[#03045E] border border-soft shrink-0 flex items-center justify-center">
+                    {!previewError ? (
+                      <img
+                        src={selectedImageUrl}
+                        alt={selectedFileName}
+                        referrerPolicy="no-referrer"
+                        onError={() => setPreviewError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-2 text-[#CAF0F8] p-4 text-center">
+                        <FileImage className="w-10 h-10 text-[#90E0EF]" />
+                        <span className="text-[12px] font-medium break-all line-clamp-2">
+                          {selectedFileName}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <div className="flex-1 space-y-4 text-center md:text-left">
                     <div className="space-y-1">
@@ -727,13 +743,18 @@ export function TryItTool({
               {/* Left Scanning Preview */}
               <div className="md:col-span-5 flex justify-center">
                 <div className="relative w-full max-w-[300px] aspect-square rounded-[18px] overflow-hidden bg-[#03045E] border border-soft">
-                  {selectedImageUrl && (
+                  {selectedImageUrl && !previewError ? (
                     <img
                       src={selectedImageUrl}
                       alt={selectedFileName}
                       referrerPolicy="no-referrer"
+                      onError={() => setPreviewError(true)}
                       className="w-full h-full object-cover opacity-85"
                     />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Eye className="w-14 h-14 text-[#90E0EF]/70" />
+                    </div>
                   )}
                   {/* Smooth cyan scanning sweep */}
                   <div

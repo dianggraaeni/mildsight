@@ -54,6 +54,9 @@ def health():
 async def predict(file: UploadFile = File(...), fast: bool = Query(False, description="true = satu model saja (lebih cepat)")):
     data = await file.read()
     if len(data) > MAX_BYTES: raise HTTPException(413, "Berkas melebihi 10 MB.")
-    if not (file.content_type or "").startswith("image/"): raise HTTPException(415, "Hanya berkas gambar (JPG/PNG).")
+    ct = (file.content_type or "").lower()
+    fname = (file.filename or "").lower()
+    if not (ct.startswith("image/") or fname.endswith((".jpg", ".jpeg", ".png", ".tif", ".tiff"))):
+        raise HTTPException(415, "Hanya berkas gambar (JPG/PNG/TIFF).")
     try: return predictor().analyze(data, fast=fast)
     except ValueError as e: raise HTTPException(400, str(e))
