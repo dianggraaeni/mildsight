@@ -77,8 +77,10 @@ export class AnalysisApiError extends Error {
   }
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+
 /**
- * Mengirim citra ke backend lokal (/api/predict, diproksikan Vite ke localhost:8000).
+ * Mengirim citra ke backend (/api/predict, atau VITE_API_URL/api/predict saat terkonfigurasi).
  * Seluruh keluaran (probabilitas, Grad-CAM, MS-CLA, graf) berasal dari model yang sebenarnya.
  */
 export async function analyzeFundusImage(
@@ -92,7 +94,11 @@ export async function analyzeFundusImage(
 
   let resp: Response;
   try {
-    resp = await fetch('/api/predict', { method: 'POST', body: form });
+    resp = await fetch(`${API_BASE}/api/predict`, {
+      method: 'POST',
+      body: form,
+      headers: { 'ngrok-skip-browser-warning': '1' },
+    });
   } catch {
     throw new AnalysisApiError('unreachable', 'backend unreachable');
   }

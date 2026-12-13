@@ -11,7 +11,18 @@ WEIGHTS_DIR = Path(__file__).parent / "weights"
 MAX_BYTES = 10 * 1024 * 1024
 torch.set_num_threads(int(os.environ.get("MILDSIGHT_THREADS", max(1, (os.cpu_count() or 2) // 2))))
 app = FastAPI(title="MildSight API", version="0.2.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"], allow_methods=["*"], allow_headers=["*"])
+_origins = [
+    o.strip()
+    for o in os.environ.get("MILDSIGHT_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+    if o.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 _predictor = None
 
 
