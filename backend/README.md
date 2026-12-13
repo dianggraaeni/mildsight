@@ -44,3 +44,9 @@ Setelah backend aktif, jalankan antarmuka frontend dari direktori utama reposito
 
 - Perangkat lunak menggunakan GPU secara otomatis apabila tersedia melalui CUDA, dan tetap dapat dijalankan menggunakan CPU.
 - Estimasi waktu pemrosesan pada CPU adalah sekitar 5–6 detik per citra dalam mode cepat (`?fast=true`) atau sekitar 15 detik untuk ansambel penuh 5 model (karena penerapan TTA 3x pada setiap anggota ansambel serta perhitungan Grad-CAM dan graf).
+
+## Deploy: frontend di Vercel, backend lokal lewat ngrok
+
+- Jalankan backend lokal (`uvicorn app:app --port 8000`) lalu ekspos dengan `ngrok http 8000` untuk mendapatkan URL HTTPS publik.
+- Di pengaturan Environment Variables Vercel, atur `VITE_API_URL` ke URL ngrok tersebut (lihat `.env.example` di root repo).
+- Domain `https://*.vercel.app` (produksi dan preview) otomatis diizinkan oleh CORS backend. Jika menggunakan domain kustom lain, daftarkan melalui environment variable `MILDSIGHT_ORIGINS` (dipisah koma), misalnya `MILDSIGHT_ORIGINS=https://domain-anda.com,http://localhost:3000`.
